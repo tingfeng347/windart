@@ -38,6 +38,7 @@ export function createGallery(dialog, openDemo, toggleLanguage) {
     const idx = lang === 'zh' ? 1 : 2
     const mode = dialog.querySelector(':focus')?.dataset.show
     const label = t('随机打开', 'Surprise me')
+    const github = t('在 GitHub 上为 WindArt 点 Star（新标签页）', 'Star WindArt on GitHub (opens in a new tab)')
     dialog.innerHTML = `
      <div class="showcase">
       <header>
@@ -50,6 +51,7 @@ export function createGallery(dialog, openDemo, toggleLanguage) {
          <button data-show="qr" aria-label="${t('手机扫码', 'Scan on phone')}" title="${t('手机扫码', 'Scan on phone')}">${icon('qr')}</button>
          <button data-action="toggleTheme"></button>
          <button data-show="language" aria-label="${tr('language')}">${icon('globe')}${t('EN', '中文')}</button>
+         <a href="https://github.com/tingfeng347/windart" target="_blank" rel="noopener noreferrer" aria-label="${github}" title="${github}">${icon('github')}</a>
          <button data-show="close" aria-label="${tr('close')}">${icon('close')}</button>
         </div>
       </header>
