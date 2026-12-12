@@ -7,6 +7,8 @@ import './gallery.css'
 // Screenshots are captured from clean sessions. No live rendering or access to
 // the user's saved designs is needed to show the entire collection.
 const collection = [
+  ['astra', '切开金属支架，逐层拆看电路板', 'Slice a metal bracket and peel back eight PCB layers'],
+  ['palmline', '沿海岸兜风，停下车去沙滩寻宝', 'Cruise the coast and hunt for treasure on foot'],
   ['shadow', '转动雕塑，让碎影拼成一只燕子', 'Turn a sculpture until its shadow takes flight'],
   ['grain', '把照片变成可以拨动的微粒', 'Turn a photo into particles that dance at your touch'],
   ['garden', '在花窗前插一枝花，寄出江南四季', 'Arrange flowers by a moon window and send the view'],
@@ -23,9 +25,14 @@ const collection = [
 ]
 const categories = [
   ['all', '全部', 'All', collection.map(([id]) => id)],
-  ['new', '新作', 'New', ['shadow', 'grain', 'garden']],
-  ['create', '创作', 'Create', ['shadow', 'grain', 'garden', 'pollen', 'groove', 'post', 'kiln', 'press']],
-  ['play', '游玩', 'Play', ['gravity', 'metro', 'arcade']],
+  ['new', '新作', 'New', ['astra', 'palmline', 'shadow', 'grain', 'garden']],
+  [
+    'create',
+    '创作',
+    'Create',
+    ['astra', 'shadow', 'grain', 'garden', 'pollen', 'groove', 'post', 'kiln', 'press'],
+  ],
+  ['play', '游玩', 'Play', ['palmline', 'gravity', 'metro', 'arcade']],
   ['shop', '商店', 'Shops', ['bay', 'fruup']],
 ]
 export function createGallery(dialog, openDemo, toggleLanguage) {

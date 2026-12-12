@@ -1,4 +1,6 @@
 const copy = {
+  astra: ['工程拆解室', 'Astra'],
+  palmline: ['棕榈海湾', 'Palmline'],
   gravity: ['引力剧场', 'Lagrange'],
   shadow: ['光影雕塑馆', 'Shadow'],
   grain: ['微粒暗房', 'Grain'],

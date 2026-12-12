@@ -5,6 +5,7 @@ import { games } from '../src/games.js'
 import { createArcadeServer } from './serve.mjs'
 import { studios, artworks } from './studios.mjs'
 import { appearance } from './appearance.mjs'
+import { scenes } from './scenes.mjs'
 
 // This test never binds the development machine's LAN interface or needs
 // another device. The production server issues a single-use loopback link.
@@ -128,7 +129,7 @@ async function desktop() {
   await a.goto(url)
   await a.waitForSelector('#gallery[open] [data-mode=all][aria-pressed=true]')
   assert.equal(await a.title(), '互动作品集')
-  assert.equal(await a.locator('#gallery [data-project]:visible').count(), 13)
+  assert.equal(await a.locator('#gallery [data-project]:visible').count(), 15)
   assert.equal(a.url(), url)
   await a.click('#gallery [data-show=close]')
   await a.waitForSelector('#arcade[data-renderer]')
@@ -478,6 +479,7 @@ try {
   await appearance({ openPage, openMenu, frame, url })
   await studios({ url, openPage, menuAction, checkViewport, frame })
   await artworks({ url, openPage, menuAction, checkViewport, frame })
+  await scenes({ url, openPage, openMenu, menuAction, checkViewport })
   assert.deepEqual(errors, [])
 } finally {
   await browser?.close()
