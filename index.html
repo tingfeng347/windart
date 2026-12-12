@@ -20,7 +20,7 @@
       }
     </script>
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-    <title>Pocket Arcade</title>
+    <title>互动作品集</title>
   </head>
   <body>
     <main>
@@ -143,47 +143,36 @@
       <section id="shop" hidden></section>
       <dialog id="demo-menu" aria-labelledby="demo-title">
         <header>
-          <h2 id="demo-title" data-text="demos"></h2>
-          <button data-action="gallery"><i data-icon="grid"></i><span data-text="gallery"></span></button>
+          <h2 id="demo-title"><i data-icon="windart"></i>WindArt</h2>
+          <button data-action="gallery" data-label="gallery">
+            <i data-icon="grid"></i><span data-text="gallery"></span>
+          </button>
           <button data-action="full" data-label="full" hidden><i data-icon="full"></i></button>
           <button data-action="closeDemos" data-label="close"><i data-icon="close"></i></button>
         </header>
-        <div class="theme-picker" role="group" data-label="appearance">
-          <button data-theme-choice="light">
-            <i data-icon="sun"></i><span data-text="lightTheme"></span>
-          </button>
-          <button data-theme-choice="dark">
-            <i data-icon="moon"></i><span data-text="darkTheme"></span>
-          </button>
-          <button data-theme-choice="system">
-            <i data-icon="pc"></i><span data-text="autoTheme"></span>
-          </button>
-        </div>
-        <nav class="tabs" aria-label="Demos">
-          <button data-tab="0" aria-current="page"><i data-icon="handheld"></i>Pocket Arcade</button>
-          <button data-tab="1"><i data-icon="shelf"></i><span data-text="bay"></span></button>
-          <button data-tab="2"><i data-icon="ice"></i><span data-text="ice"></span></button>
-          <button data-tab="3"><i data-icon="flower"></i><span data-text="pollen"></span></button>
-          <button data-tab="4"><i data-icon="vinyl"></i><span data-text="groove"></span></button>
-          <button data-tab="5"><i data-icon="postcard"></i><span data-text="post"></span></button>
-          <button data-tab="6"><i data-icon="orbit"></i><span data-text="gravity"></span></button>
-          <button data-tab="7"><i data-icon="vase"></i><span data-text="kiln"></span></button>
-          <button data-tab="8"><i data-icon="tram"></i><span data-text="metro"></span></button>
-          <button data-tab="9"><i data-icon="fold"></i><span data-text="press"></span></button>
+        <nav class="menu-index">
+          <div class="menu-cover">
+            <div id="actions">
+              <button data-action="pack"><i data-icon="layers"></i><span></span></button>
+              <button data-action="library"><i data-icon="grid"></i><span data-text="library"></span></button>
+              <button data-action="device"><i data-icon="devices"></i><span data-text="devices"></span></button>
+              <button data-action="help"><i data-icon="help"></i><span data-text="help"></span></button>
+            </div>
+          </div>
+          <div class="tabs"></div>
         </nav>
-        <div id="actions">
-          <button data-action="pack"><i data-icon="layers"></i><span></span></button>
-          <button data-action="library"><i data-icon="grid"></i><span data-text="library"></span></button>
-          <button data-action="device"><i data-icon="devices"></i><span data-text="devices"></span></button>
-          <button data-action="help"><i data-icon="help"></i><span data-text="help"></span></button>
-        </div>
         <footer>
-          <a
-            id="original"
-            href="https://pocket.openai.chatgpt.site/"
-            rel="noopener noreferrer"
-            target="_blank"
-          ></a>
+          <div class="theme-picker" role="group" data-label="appearance">
+            <button data-theme-choice="light" data-label="lightTheme">
+              <i data-icon="sun"></i><span data-text="lightTheme"></span>
+            </button>
+            <button data-theme-choice="dark" data-label="darkTheme">
+              <i data-icon="moon"></i><span data-text="darkTheme"></span>
+            </button>
+            <button data-theme-choice="system" data-label="autoTheme">
+              <i data-icon="pc"></i><span data-text="autoTheme"></span>
+            </button>
+          </div>
           <button id="language" data-action="language"><i data-icon="globe"></i><span>EN</span></button>
         </footer>
       </dialog>

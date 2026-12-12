@@ -175,7 +175,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   server.listen(port, '0.0.0.0', () => {
     const lan = lanAddress()
     const active = server.address().port
-    console.log(`Pocket Arcade  http://localhost:${active}/`)
-    if (lan) console.log(`LAN            http://${lan}:${active}/`)
+    console.log(`WindArt  http://localhost:${active}/`)
+    if (lan) console.log(`LAN      http://${lan}:${active}/`)
   })
 }

@@ -14,7 +14,21 @@ const browser = await chromium.launch(
 )
 try {
   await mkdir(root, { recursive: true })
-  const slugs = ['pollen', 'groove', 'post', 'gravity', 'kiln', 'metro', 'press', 'arcade', 'bay', 'fruup']
+  const slugs = [
+    'shadow',
+    'grain',
+    'garden',
+    'pollen',
+    'groove',
+    'post',
+    'gravity',
+    'kiln',
+    'metro',
+    'press',
+    'arcade',
+    'bay',
+    'fruup',
+  ]
   for (const slug of slugs) {
     if (process.argv.length > 2 && !process.argv.slice(2).includes(slug)) continue
     const p = await browser.newPage({
@@ -26,7 +40,7 @@ try {
     for (const lang of ['zh', 'en']) {
       await p.goto('http://127.0.0.1:' + server.address().port + '/?demo=' + slug + '&lang=' + lang)
       await p.waitForSelector(slug === 'arcade' ? '#arcade[data-renderer]' : '#shop .shop-page')
-      if (['bay', 'pollen', 'gravity', 'kiln'].includes(slug))
+      if (['bay', 'pollen', 'gravity', 'kiln', 'shadow', 'grain', 'garden'].includes(slug))
         await p.waitForSelector('.' + slug + '[data-renderer]')
       await p.evaluate(async () => {
         await Promise.all(

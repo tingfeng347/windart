@@ -7,6 +7,9 @@ import './gallery.css'
 // Screenshots are captured from clean sessions. No live rendering or access to
 // the user's saved designs is needed to show the entire collection.
 const collection = [
+  ['shadow', '转动雕塑，让碎影拼成一只燕子', 'Turn a sculpture until its shadow takes flight'],
+  ['grain', '把照片变成可以拨动的微粒', 'Turn a photo into particles that dance at your touch'],
+  ['garden', '在花窗前插一枝花，寄出江南四季', 'Arrange flowers by a moon window and send the view'],
   ['pollen', '让两种花粉长出一朵新花', 'Cross two flowers and keep the seed'],
   ['groove', '把鼓点写在黑胶唱片上', 'Draw a beat on a vinyl record'],
   ['post', '画一条山脊，寄一张有声音的明信片', 'Sketch a skyline and send a musical postcard'],
@@ -20,8 +23,8 @@ const collection = [
 ]
 const categories = [
   ['all', '全部', 'All', collection.map(([id]) => id)],
-  ['new', '新作', 'New', collection.slice(0, 7).map(([id]) => id)],
-  ['create', '创作', 'Create', ['pollen', 'groove', 'post', 'kiln', 'press']],
+  ['new', '新作', 'New', ['shadow', 'grain', 'garden']],
+  ['create', '创作', 'Create', ['shadow', 'grain', 'garden', 'pollen', 'groove', 'post', 'kiln', 'press']],
   ['play', '游玩', 'Play', ['gravity', 'metro', 'arcade']],
   ['shop', '商店', 'Shops', ['bay', 'fruup']],
 ]
@@ -38,12 +41,15 @@ export function createGallery(dialog, openDemo, toggleLanguage) {
     const idx = lang === 'zh' ? 1 : 2
     const mode = dialog.querySelector(':focus')?.dataset.show
     const label = t('随机打开', 'Surprise me')
-    const github = t('在 GitHub 上为 WindArt 点 Star（新标签页）', 'Star WindArt on GitHub (opens in a new tab)')
+    const github = t(
+      '在 GitHub 上为 WindArt 点 Star（新标签页）',
+      'Star WindArt on GitHub (opens in a new tab)',
+    )
     dialog.innerHTML = `
      <div class="showcase">
       <header>
         <div class="showcase-title">
-         <svg aria-hidden="true" viewBox="0 0 60 45"><path fill="#ff7445" d="M0 43 12 2h13L13 43Z"/><path fill="#f5ce52" d="M17 43 29 2h13L30 43Z"/><path fill="#89ddbc" d="M34 43 46 2h13L47 43Z"/></svg>
+         ${icon('windart')}
          <h1 id="gallery-title" tabindex="-1">${t('互动作品集', 'Playground')}</h1>
         </div>
         <div class="showcase-tools">

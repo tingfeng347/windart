@@ -1,4 +1,5 @@
 import './style.css'
+import { createMenu } from './menu.js'
 import { createScene } from './scene.js'
 import { games } from './games.js'
 import { createLibrary } from './library.js'
@@ -19,7 +20,7 @@ const root = $('#arcade'),
   showcase = $('#gallery'),
   canvas = $('#game')
 const demos = [
-  { slug: 'arcade', source: 'https://pocket.openai.chatgpt.site/' },
+  { slug: 'arcade' },
   {
     slug: 'bay',
     source: 'https://bay.openai.chatgpt.site/',
@@ -37,6 +38,9 @@ const demos = [
   { slug: 'kiln', load: async () => (await import('./studios/kiln.js')).createKiln },
   { slug: 'metro', load: async () => (await import('./studios/metro.js')).createMetro },
   { slug: 'press', load: async () => (await import('./studios/press.js')).createPress },
+  { slug: 'shadow', load: async () => (await import('./studios/shadow.js')).createShadow },
+  { slug: 'grain', load: async () => (await import('./studios/grain.js')).createGrain },
+  { slug: 'garden', load: async () => (await import('./studios/garden.js')).createGarden },
 ]
 const pages = new Map()
 const indexFor = (slug) => demos.findIndex((entry) => entry.slug === slug)
@@ -67,6 +71,7 @@ const hint = () => games[session.index][lang === 'zh' ? 'hintZh' : 'hint']
 const pageActive = () => !document.hidden && !showcase.open
 const visible = () => !tab && pageActive()
 const sound = createSound()
+const workMenu = createMenu(menu, demos, t)
 const gallery = createGallery(showcase, go, () => act('language'))
 
 for (const el of $$('i[data-icon]')) el.innerHTML = icon(el.dataset.icon)
@@ -175,7 +180,7 @@ function presentation() {
   library.setMuted(sound.muted)
   library.select(session.index)
   previewDirty = true
-  setOriginal()
+  updateTitle()
 }
 function translatePage() {
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
@@ -188,20 +193,15 @@ function translatePage() {
   for (const item of pages.values()) item.instance?.setLanguage(lang)
   gallery.setLanguage(lang)
   theme.refresh()
-  $('.tabs').ariaLabel = t('demos')
+  workMenu.translate()
   session.setLanguage(lang)
   syncFullscreen()
   scene.updateText()
   library.setLanguage(lang)
   presentation()
 }
-function setOriginal() {
-  const original = $('#original')
-  original.hidden = !demos[tab].source
-  if (!original.hidden) original.href = demos[tab].source
-  const name = $$('[data-tab]')[tab].textContent.trim()
-  original.textContent = name + ' ↗'
-  document.title = showcase.open ? $('#gallery-title').textContent : name
+function updateTitle() {
+  document.title = showcase.open ? $('#gallery-title').textContent : workMenu.title()
 }
 function switchTab(next, payload) {
   if (next === tab || !demos[next]) return
@@ -210,11 +210,7 @@ function switchTab(next, payload) {
   syncFullscreen()
   input.clear()
   tab = next
-  for (const el of $$('[data-tab]')) {
-    const selected = +el.dataset.tab === tab
-    if (selected) el.setAttribute('aria-current', 'page')
-    else el.removeAttribute('aria-current')
-  }
+  workMenu.select(tab)
   $('#actions').hidden = root.hidden = !!tab
   const shop = $('#shop')
   shop.hidden = !tab
@@ -231,10 +227,9 @@ function switchTab(next, payload) {
   }
   const url = new URL(location.href)
   if (url.hash.startsWith('#letter=') && demos[tab].slug !== 'post') url.hash = ''
-  if (tab || githubPages) url.searchParams.set('demo', demos[tab].slug)
-  else url.searchParams.delete('demo')
+  url.searchParams.set('demo', demos[tab].slug)
   if (url.href !== location.href) history.replaceState(history.state, '', url)
-  setOriginal()
+  updateTitle()
 }
 async function loadPage(id, payload) {
   const host = document.createElement('section')
@@ -406,7 +401,12 @@ async function share() {
 async function receive() {
   const token = location.hash.match(/^#join=([a-zA-Z0-9_-]{32})$/)?.[1]
   if (!token) return
-  history.replaceState(null, '', location.pathname + location.search)
+  // Once the handoff has been consumed, reloading should still open the arcade.
+  const url = new URL(location.href)
+  url.hash = ''
+  url.searchParams.set('demo', 'arcade')
+  history.replaceState(null, '', url)
+  if (showcase.open) showcase.close()
   try {
     const res = await fetch('./api/handoff/' + token, { cache: 'no-store' })
     if (!res.ok) throw Error('Link expired')
@@ -460,7 +460,7 @@ function act(action, arg) {
     case 'gallery':
       input.clear()
       gallery.show(lang)
-      setOriginal()
+      updateTitle()
       theme.refresh()
       scene.show(false)
       pages.get(tab)?.instance?.setActive?.(false)
@@ -611,13 +611,6 @@ document.addEventListener('click', (e) => {
     chooseDevice(button.dataset.modeChoice)
   }
 })
-$('.tabs').addEventListener('keydown', (e) => {
-  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return
-  e.preventDefault()
-  const buttons = $$('[data-tab]')
-  const step = ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : -1
-  buttons[(buttons.indexOf(e.target) + step + buttons.length) % buttons.length].focus()
-})
 for (const popup of [panel, menu]) {
   popup.addEventListener('click', (e) => {
     if (e.target !== popup || e.detail === 0) return
@@ -645,12 +638,12 @@ function syncVisibility() {
 }
 document.addEventListener('visibilitychange', syncVisibility)
 showcase.addEventListener('close', () => {
-  setOriginal()
+  updateTitle()
   theme.refresh()
   const url = new URL(location.href)
   if (url.searchParams.has('gallery')) url.searchParams.delete('gallery')
-  // The Pages home opens the gallery. Keep the arcade address reloadable after closing it.
-  if (githubPages && !tab && !url.searchParams.has('game')) url.searchParams.set('demo', 'arcade')
+  // The bare URL opens the gallery. Keep the arcade reloadable after closing it.
+  if (!tab && !url.searchParams.has('game')) url.searchParams.set('demo', 'arcade')
   if (url.href !== location.href) history.replaceState(history.state, '', url)
   syncVisibility()
 })
@@ -688,7 +681,7 @@ if (location.hash.startsWith('#join=')) {
   if (!githubPages) receive()
 } else {
   const letter = location.hash.startsWith('#letter=')
-  const galleryHome = githubPages && !startParams.has('demo') && !startParams.has('game')
+  const galleryHome = !startParams.has('demo') && !startParams.has('game')
   if (startParams.has('demo')) go(startParams.get('demo'))
   else if (galleryHome && letter) go('post')
   if (!letter && (startParams.has('gallery') || galleryHome)) act('gallery')

@@ -1,5 +1,8 @@
 const copy = {
   gravity: ['引力剧场', 'Lagrange'],
+  shadow: ['光影雕塑馆', 'Shadow'],
+  grain: ['微粒暗房', 'Grain'],
+  garden: ['借景', 'Borrowed Garden'],
   kiln: ['一日陶坊', 'Kiln'],
   metro: ['微缩轨道城', 'Rail Town'],
   press: ['双面活字', 'Fold Type'],
@@ -7,6 +10,9 @@ const copy = {
   shopError: ['演示加载失败。', 'Could not load this demo. '],
   retry: ['重试', 'Retry'],
   demos: ['互动演示', 'Interactive demos'],
+  currentWork: ['当前作品', 'Now open'],
+  originalSite: ['原站', 'Original site'],
+  iceMenu: ['冰淇淋店', 'Ice cream shop'],
   gallery: ['作品集', 'Gallery'],
   appearance: ['外观', 'Appearance'],
   lightTheme: ['亮色', 'Light'],

@@ -179,7 +179,7 @@
   .showcase-grid:is([data-filter='new'], [data-filter='all']) a {
     grid-column: span 4;
   }
-  .showcase-grid:is([data-filter='new'], [data-filter='all']) a:nth-child(n + 4):nth-child(-n + 7) {
+  .showcase-grid[data-filter='all'] a:nth-child(n + 7):nth-child(-n + 10) {
     grid-column: span 3;
   }
 }
@@ -277,22 +277,4 @@
 }
 [data-theme='light'] .showcase-photo {
   background: #e7e6de;
-}
-#demo-menu [data-action='gallery'] {
-  color: #ffe2a1;
-}
-@media (max-width: 420px) {
-  #demo-menu header {
-    padding-left: 4px;
-  }
-  #demo-menu header button {
-    padding-inline: 8px;
-    gap: 6px;
-  }
-  #demo-title {
-    font-size: 14px;
-  }
-  #demo-menu [data-action='gallery'] {
-    font-size: 13px;
-  }
 }
