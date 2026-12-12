@@ -33,9 +33,9 @@ async function fixture(t, opts = {}) {
   return { origin, post, claim, api, port, directory }
 }
 
-test('serves both formats referenced by the bundled font styles', async (t) => {
+test('serves the formats referenced by the bundled font styles', async (t) => {
   const { origin, directory } = await fixture(t)
-  for (const format of ['woff', 'woff2']) {
+  for (const format of ['woff', 'woff2', 'ttf']) {
     const file = 'type.' + format
     await writeFile(join(directory, file), 'font data')
     const reply = await fetch(origin + '/' + file)
@@ -43,6 +43,34 @@ test('serves both formats referenced by the bundled font styles', async (t) => {
     assert.equal(reply.headers.get('content-type'), 'font/' + format)
     assert.equal(await reply.text(), 'font data')
   }
+})
+
+test('serves local textures, STEP downloads and seekable engineering videos', async (t) => {
+  const { origin, directory } = await fixture(t)
+  for (const [ext, type] of [
+    ['step', 'model/step'],
+    ['jpg', 'image/jpeg'],
+    ['mp4', 'video/mp4'],
+  ]) {
+    await writeFile(join(directory, 'sample.' + ext), '0123456789')
+    const info = await fetch(origin + '/sample.' + ext, { method: 'HEAD' })
+    assert.equal(info.headers.get('content-type'), type)
+    if (ext === 'mp4') assert.equal(info.headers.get('accept-ranges'), 'bytes')
+  }
+  const get = (spec) => fetch(origin + '/sample.mp4', { headers: { range: 'bytes=' + spec } })
+  for (const [range, clipped, expected] of [
+    ['0-1', '0-1', '01'],
+    ['3-6', '3-6', '3456'],
+    ['7-', '7-9', '789'],
+    ['-4', '6-9', '6789'],
+    ['8-15', '8-9', '89'],
+  ]) {
+    const reply = await get(range)
+    assert.equal(reply.status, 206)
+    assert.equal(reply.headers.get('content-range'), 'bytes ' + clipped + '/10')
+    assert.equal(await reply.text(), expected)
+  }
+  assert.equal((await get('10-')).status, 416)
 })
 
 test('a QR preview gets only the LAN origin and rejects cross-origin requests', async (t) => {
