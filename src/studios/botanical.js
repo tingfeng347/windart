@@ -25,14 +25,12 @@ import { petals, phenotype } from './flowers.js'
 // A continuous surface per petal, with two states for each vertex. The
 // outer whorl opens first. Corrugation, longitudinal fibres and curled
 // margins stay attached to the surface in petal space as it moves.
-function corolla(p, reveal) {
+export function corolla(p, reveal, cols = 23, rows = 32, illumination = { value: new Vector3(1, 1, 1) }) {
   const points = [],
     buds = [],
     uv = [],
     info = [],
     indices = []
-  const cols = 23,
-    rows = 32
   for (const petal of petals(p)) {
     const { k, length, width, twist, lift, angle, phase, shift, tone } = petal
     const offset = points.length / 3
@@ -87,7 +85,13 @@ function corolla(p, reveal) {
     geometry,
     new ShaderMaterial({
       side: DoubleSide,
-      uniforms: { opening: reveal, tip: palette('tip'), mid: palette('mid'), heart: palette('heart') },
+      uniforms: {
+        opening: reveal,
+        illumination,
+        tip: palette('tip'),
+        mid: palette('mid'),
+        heart: palette('heart'),
+      },
       vertexShader: `
       attribute vec3 bud, layers;
       uniform float opening;
@@ -108,7 +112,7 @@ function corolla(p, reveal) {
       varying vec2 vUv;
       varying vec3 vNormal, vPos, vLayer;
       varying float opened;
-      uniform vec3 tip, mid, heart;
+      uniform vec3 tip, mid, heart, illumination;
       float h(vec2 pos) {return fract(52.982*fract(dot(pos,vec2(.06711056,.00583715))));}
       void main() {
         float x=vUv.x, t=vUv.y, layer=vLayer.x, tint=vLayer.y, phase=vLayer.z;
@@ -131,13 +135,12 @@ function corolla(p, reveal) {
         c*=mix(.71,1.,shadow)*lum;
         c+=vec3(1.,.9,.75)*(.10*shine+.12*edge*t+.044*line);
         c+=grain*.04;
-        gl_FragColor=vec4(c,1.);
+        gl_FragColor=vec4(c*illumination,1.);
       }`,
     }),
   )
 }
-function florets(p) {
-  const count = Math.floor(640 + p.size * 3200)
+export function florets(p, count = Math.floor(640 + p.size * 3200)) {
   const rng = random(p.seed + 179)
   const material = new MeshStandardMaterial({ roughness: 0.79 })
   const dots = new InstancedMesh(new SphereGeometry(1, 7, 5), material, count)
@@ -172,7 +175,7 @@ function florets(p) {
   root.add(base, dots)
   return root
 }
-function leaf(p, base, direction, length, width, roll) {
+export function leaf(p, base, direction, length, width, roll) {
   const pts = [],
     indices = [],
     colors = []

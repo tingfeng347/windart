@@ -1,6 +1,7 @@
 import { clamp, mix, newSeed, validSeed } from './math.js'
 import { validFlower } from './flowers.js'
 import { canHear, validBeat } from './beats.js'
+import { packGarden, unpackGarden, validGarden } from './garden-state.js'
 
 export const count = 161
 export const places = [
@@ -23,6 +24,7 @@ export function validWorld(w) {
     Number.isInteger(w.place) &&
     places[w.place] &&
     typeof w.night === 'boolean' &&
+    (w.garden === undefined || validGarden(w.garden)) &&
     Array.isArray(w.sun) &&
     w.sun.length === 2 &&
     w.sun.every((p, i) => Number.isFinite(p) && p >= 0 && p <= (i ? 0.68 : 1)) &&
@@ -61,7 +63,7 @@ export function sealLetter(p) {
   // range so even hand-drawn cards fit into a phone-readable QR code.
   const ridge = w.ridge.some(Boolean) ? w.ridge.map((n) => String.fromCharCode(n + 48)).join('') : ''
   const data = [
-    2,
+    w.garden ? 3 : 2,
     w.place,
     w.seed,
     ...w.sun.map((x) => Math.round(x * 10000)),
@@ -73,6 +75,7 @@ export function sealLetter(p) {
     b ? [b.kit, b.bpm, b.swing, b.muted, b.lanes] : null,
     p.message,
     p.from,
+    ...(w.garden ? [packGarden(w.garden)] : []),
   ]
   const bytes = new TextEncoder().encode(JSON.stringify(data))
   return btoa(String.fromCharCode(...bytes))
@@ -84,13 +87,12 @@ export function unsealLetter(input) {
   if (!input || input.length > 4250) return null
   try {
     const s = atob(input.replaceAll('-', '+').replaceAll('_', '/'))
-    const [version, place, seed, x, y, night, line, id, ancestry, generation, b, message, from] = JSON.parse(
-      new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(s, (c) => c.charCodeAt(0))),
-    )
+    const [version, place, seed, x, y, night, line, id, ancestry, generation, b, message, from, garden] =
+      JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(s, (c) => c.charCodeAt(0))))
     if (
-      ![1, 2].includes(version) ||
+      ![1, 2, 3].includes(version) ||
       typeof line !== 'string' ||
-      (line.length !== count && !(version === 2 && !line)) ||
+      (line.length !== count && !(version >= 2 && !line)) ||
       ![0, 1].includes(night)
     )
       return null
@@ -105,6 +107,7 @@ export function unsealLetter(input) {
       message,
       from,
     }
+    if (version === 3) p.world.garden = unpackGarden(garden)
     return validLetter(p) ? p : null
   } catch {
     return null

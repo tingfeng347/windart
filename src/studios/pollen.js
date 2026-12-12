@@ -100,6 +100,7 @@ export function createPollen(host, language, go) {
      <nav>${button('collection', 'layers', tr('我的花册', 'My collection'), tr('花册', 'Collection') + ' ' + collection.length)}
        ${dot('save', 'heart', saved ? tr('取消收藏', 'Remove from collection') : tr('收藏花种', 'Save specimen'))}
        ${dot('export', 'download', tr('下载标本图', 'Download print'))}
+       ${button('garden', 'vase', tr('带到借景插花', 'Arrange in the garden'), tr('去插花', 'Garden'))}
        ${button('stamp', 'postcard', tr('做成邮票', 'Make a stamp'), tr('做成邮票', 'Make a stamp'))}</nav>`
     get('[data-control=save]').setAttribute('aria-pressed', String(saved))
   }
@@ -298,6 +299,9 @@ export function createPollen(host, language, go) {
           cancelAnimationFrame(frame)
           draw(performance.now())
           copyToPrint().catch(() => notice(tr('图片生成失败', 'Could not create image')))
+          break
+        case 'garden':
+          go('garden', { flower })
           break
         case 'stamp':
           go('post', { flower })

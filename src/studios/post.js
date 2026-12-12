@@ -19,6 +19,7 @@ import { landscape, places, lineTo, regenerate, sealLetter, unsealLetter, validL
 import { origin, illustrate, flowerName, validFlower } from './flowers.js'
 import { validBeat, preset, canHear, grooves } from './beats.js'
 import { transport } from './transport.js'
+import { seasons, validGarden } from './garden-state.js'
 import { clamp, serial, TAU } from './math.js'
 import './post.css'
 
@@ -99,6 +100,28 @@ function wrapped(c, text, width) {
   }
   return rows
 }
+function viewName(world, lang) {
+  return world.garden
+    ? (lang === 'zh' ? '借景 · ' : 'Garden · ') + seasons[world.garden.season][lang]
+    : places[world.place][lang]
+}
+function fillPhoto(canvas, photo) {
+  const { width, height } = canvas
+  const k = Math.max(width / photo.width, height / photo.height)
+  const w = k * photo.width,
+    h = k * photo.height
+  const c = canvas.getContext('2d')
+  c.setTransform(1, 0, 0, 1, 0, 0)
+  c.drawImage(photo, (width - w) / 2, (height - h) / 2, w, h)
+}
+function frontArt(canvas, world, photo) {
+  if (world.garden) {
+    if (photo) fillPhoto(canvas, photo)
+    return
+  }
+  landscapeArt(canvas, world)
+  life(canvas, world, 0)
+}
 function backArt(c, letter, lang) {
   const g = c.getContext('2d'),
     { world, flower, message, from, beat } = letter
@@ -134,7 +157,7 @@ function backArt(c, letter, lang) {
   for (let i = 0; i < lines.length; i++) g.fillText(lines[i], 84, 247 + i * size * 1.52, 770)
   if (from) g.fillText('— ' + from, 87, 794, 763)
   g.font = '500 27px "Studio Mono",monospace'
-  g.fillText(places[world.place][lang], 1009, 498, 402)
+  g.fillText(viewName(world, lang), 1009, 498, 402)
   g.fillText('POLLEN / ' + serial(flower.seed), 1009, 612, 402)
   g.fillText(beat ? '♫  ' + grooves[beat.kit][lang] : 'PAR AVION', 1009, 727, 402)
   for (let i = 0; i < 3; i++) {
@@ -145,10 +168,9 @@ function backArt(c, letter, lang) {
   }
   g.restore()
 }
-function renderPrint(letter, lang, pair) {
+function renderPrint(letter, lang, pair, photo) {
   const canvas = makeCanvas(3000, 1800)
-  landscapeArt(canvas, letter.world)
-  life(canvas, letter.world, 0)
+  frontArt(canvas, letter.world, photo)
   if (!pair) return canvas
   const back = makeCanvas(3000, 1800)
   backArt(back, letter, lang)
@@ -161,7 +183,7 @@ function renderPrint(letter, lang, pair) {
   return both
 }
 
-export function createPost(host, language) {
+export function createPost(host, language, go) {
   host.className = 'studio post'
   const get = within(host)
   const incoming = location.hash.startsWith('#letter=') ? unsealLetter(location.hash.slice(8)) : null
@@ -184,6 +206,9 @@ export function createPost(host, language) {
     beat: null,
   }
   const stack = []
+  let gardenPhoto = null,
+    photographed = null,
+    developing = null
   let tr = choice(language),
     active = false,
     full = false,
@@ -219,6 +244,31 @@ export function createPost(host, language) {
     preview = false
     if (!incoming) storage.set('post.draft', letter)
   }
+  // Load the garden renderer only for a restored draft or a received view.
+  // A fresh handoff brings its print directly from the active WebGL canvas.
+  async function preparePhoto() {
+    const garden = letter.world.garden
+    if (!garden || photographed === garden) return true
+    if (developing?.garden === garden) return developing.result
+    gardenPhoto = photographed = null
+    const result = import('./courtyard.js')
+      .then(({ gardenPrint }) => {
+        if (letter.world.garden !== garden) return false
+        gardenPhoto = gardenPrint(garden)
+        photographed = garden
+        update()
+        return true
+      })
+      .catch(() => {
+        notice(tr('窗景读取失败，请重试', 'Could not load the garden. Try again.'))
+        return false
+      })
+      .finally(() => {
+        if (developing?.garden === garden) developing = null
+      })
+    developing = { garden, result }
+    return result
+  }
   function resize(low = false) {
     if (!active || !art.clientWidth) return
     const { clientWidth: w, clientHeight: h } = art
@@ -235,6 +285,12 @@ export function createPost(host, language) {
       motion.width = w
       motion.height = h
     }
+    if (letter.world.garden) {
+      motion.getContext('2d').clearRect(0, 0, w, h)
+      if (photographed === letter.world.garden) fillPhoto(art, gardenPhoto)
+      else preparePhoto()
+      return
+    }
     landscapeArt(art, letter.world)
     life(motion, letter.world, reduced.matches ? 0 : time * 0.001, true)
   }
@@ -247,7 +303,7 @@ export function createPost(host, language) {
     })
   }
   function animate(now) {
-    if (!active || reduced.matches || dialog.open) return
+    if (!active || reduced.matches || dialog.open || letter.world.garden) return
     if (now - time > 49) {
       time = now
       life(motion, letter.world, now * 0.001, true)
@@ -256,7 +312,8 @@ export function createPost(host, language) {
   }
   function run() {
     cancelAnimationFrame(lifeId)
-    if (active && !reduced.matches && !dialog.open) lifeId = requestAnimationFrame(animate)
+    if (active && !reduced.matches && !dialog.open && !letter.world.garden)
+      lifeId = requestAnimationFrame(animate)
   }
   function remember() {
     preview = false
@@ -282,36 +339,42 @@ export function createPost(host, language) {
     }
   }
   function renderUI() {
-    const w = letter.world,
-      place = places[w.place]
-    host.classList.toggle('moonlit', w.night)
+    const w = letter.world
+    const name = viewName(w, host.lang)
+    host.classList.toggle('moonlit', !!w.garden || w.night)
+    host.classList.toggle('far-garden', !!w.garden)
     const sun = tr('切到白天', 'Daylight'),
       night = tr('切到夜晚', 'Nightfall')
+    const lighting = w.garden
+      ? button('garden', 'garden', tr('回到借景', 'Open garden'))
+      : button('night', w.night ? 'sun' : 'moon', w.night ? sun : night)
+    const terrain = w.garden
+      ? button('landscape', 'postcard', tr('返回原风景', 'Restore landscape'), tr('原风景', 'Landscape'))
+      : button('regenerate', 'random', tr('换一幅', 'New terrain'), tr('换一幅', 'New terrain'))
     get('.far-header').innerHTML =
       `<div class="far-brand"><svg viewBox="0 0 44 36" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="1.4" y="1.4" width="41" height="33" rx="3"/><circle cx="30" cy="11" r="4"/><path d="M2 29 15 13l11 14 6-7 10 10M10 19l3 1 3-2 4 2"/></svg>Faraway${demoButton(host.lang)}</div>
-      <nav>${button('night', w.night ? 'sun' : 'moon', w.night ? sun : night)}
+      <nav>${lighting}
       ${button('listen', 'music', tr('试听配乐', 'Play soundtrack'))}
       ${button('download', 'download', tr('保存风景图', 'Save artwork'))}
       ${button('write', 'mail', tr('写明信片', 'Write a postcard'), tr('写明信片', 'Write a postcard'))}</nav>`
     get('.far-foot').innerHTML = `
       <div class="far-location">${button('prev', 'left', tr('上一站', 'Previous stop'))}<div>
-      <small>0${w.place + 1} / 03</small><h1>${place[host.lang]}</h1></div>${button('next', 'right', tr('下一站', 'Next stop'))}</div>
-      <div class="far-edit">${button('undo', 'undo', tr('撤销', 'Undo'))}
-       ${button('regenerate', 'random', tr('换一幅', 'New terrain'), tr('换一幅', 'New terrain'))}</div>`
+      <small>${w.garden ? '04 / 04' : '0' + (w.place + 1) + ' / 03'}</small><h1>${name}</h1></div>${button('next', 'right', tr('下一站', 'Next stop'))}</div>
+      <div class="far-edit">${button('undo', 'undo', tr('撤销', 'Undo'))}${terrain}</div>`
     get('[data-control=undo]').disabled = !stack.length
-    const guide = tr(
-      '拖动' + (w.night ? '月亮' : '太阳') + '变换光线，横向画一笔重塑山脊',
-      'Move the ' + (w.night ? 'moon' : 'sun') + ' for light. Draw a new skyline.',
-    )
-    get('.far-guide').innerHTML = icon('edit') + '<span>' + guide + '</span>'
-    art.setAttribute(
-      'aria-label',
-      place[host.lang] +
-        ' · ' +
-        guide +
-        ' · ' +
-        tr('方向键调整位置', 'Use the arrow keys to change the light'),
-    )
+    const guide = w.garden
+      ? tr('在借景中调整窗景', 'Reframe this view in the garden')
+      : tr(
+          '拖动' + (w.night ? '月亮' : '太阳') + '变换光线，横向画一笔重塑山脊',
+          'Move the ' + (w.night ? 'moon' : 'sun') + ' for light. Draw a new skyline.',
+        )
+    get('.far-guide').innerHTML = w.garden
+      ? button('garden', 'edit', guide, guide)
+      : icon('edit') + '<span>' + guide + '</span>'
+    art.tabIndex = w.garden ? -1 : 0
+    art.setAttribute('role', w.garden ? 'img' : 'application')
+    const keyboard = w.garden ? '' : ' · ' + tr('方向键调整位置', 'Use the arrow keys to change the light')
+    art.setAttribute('aria-label', name + ' · ' + guide + keyboard)
     refreshMusic()
   }
   function updateStamp() {
@@ -333,7 +396,7 @@ export function createPost(host, language) {
           <div class="far-postage">
             <button data-control="stamp"><canvas width="400" height="480" class="far-stamp"></canvas><small class="stamp-name"></small></button>
             <canvas class="far-cancel" width="372" height="200" aria-hidden="true"></canvas>
-            <strong>${places[letter.world.place][host.lang]}</strong>
+            <strong>${viewName(letter.world, host.lang)}</strong>
             <div class="far-sound">${button('listen', 'music', tr('试听配乐', 'Listen'))}${button('attach', 'plus', tr('附上或取消配乐', 'Attach or remove music'))}</div>
           </div>
         </div>
@@ -350,8 +413,7 @@ export function createPost(host, language) {
     updateStamp()
     refreshMusic()
     const front = get('.far-front')
-    landscapeArt(front, letter.world)
-    life(front, letter.world, 0)
+    frontArt(front, letter.world, gardenPhoto)
   }
   function flip() {
     const front = get('.far-front'),
@@ -368,7 +430,9 @@ export function createPost(host, language) {
         { duration: 330, easing: 'ease-out' },
       )
   }
-  function open() {
+  async function open() {
+    if (letter.world.garden && !(await preparePhoto())) return
+    if (!active) return
     preview = false
     card()
     if (!dialog.open) dialog.showModal()
@@ -410,9 +474,11 @@ export function createPost(host, language) {
     }
   }
   const worldUpdate = () => {
+    if (!letter.world.garden) gardenPhoto = photographed = null
     save()
     renderUI()
     update()
+    run()
   }
   function sunPoint(e) {
     const r = art.getBoundingClientRect()
@@ -428,12 +494,13 @@ export function createPost(host, language) {
     )
   }
   art.addEventListener('pointerdown', (e) => {
-    if (gesture || e.button !== 0) return
+    if (gesture || e.button !== 0 || letter.world.garden) return
     const a = sunPoint(e)
     art.setPointerCapture(e.pointerId)
     gesture = { id: e.pointerId, a, movingSun: inSun(a), changed: false }
   })
   art.addEventListener('pointermove', (e) => {
+    if (letter.world.garden) return
     const a = sunPoint(e)
     if (!gesture) {
       art.style.cursor = inSun(a) ? 'grab' : 'crosshair'
@@ -462,7 +529,7 @@ export function createPost(host, language) {
     art.style.cursor = 'crosshair'
   })
   art.addEventListener('keydown', (e) => {
-    if (!e.key.startsWith('Arrow')) return
+    if (!e.key.startsWith('Arrow') || letter.world.garden) return
     e.preventDefault()
     if (!e.repeat) remember()
     const w = letter.world
@@ -485,11 +552,25 @@ export function createPost(host, language) {
   })
   onCommand(host, async (key, el) => {
     switch (key) {
+      case 'garden':
+        go('garden', { garden: letter.world.garden })
+        break
+      case 'landscape':
+        remember()
+        delete letter.world.garden
+        worldUpdate()
+        break
       case 'prev':
       case 'next':
         remember()
         letter.world = {
-          ...landscape((letter.world.place + (key === 'next' ? 1 : 2)) % 3),
+          ...landscape(
+            letter.world.garden
+              ? key === 'next'
+                ? 0
+                : 2
+              : (letter.world.place + (key === 'next' ? 1 : 2)) % 3,
+          ),
           night: letter.world.night,
         }
         worldUpdate()
@@ -563,8 +644,9 @@ export function createPost(host, language) {
       case 'export':
         el.disabled = true
         try {
+          if (letter.world.garden && !(await preparePhoto())) return
           await exportImage(
-            renderPrint(letter, host.lang, key === 'export'),
+            renderPrint(letter, host.lang, key === 'export', gardenPhoto),
             'Faraway-' + serial(letter.world.seed),
           )
         } catch {
@@ -615,6 +697,13 @@ export function createPost(host, language) {
       }
     },
     accept(data) {
+      if (validGarden(data.garden)) {
+        remember()
+        letter.world = { ...letter.world, garden: data.garden }
+        gardenPhoto = data.photo
+        photographed = gardenPhoto ? data.garden : null
+        worldUpdate()
+      }
       if (validFlower(data.flower)) letter.flower = data.flower
       if (validBeat(data.beat) && canHear(data.beat)) letter.beat = data.beat
       save()

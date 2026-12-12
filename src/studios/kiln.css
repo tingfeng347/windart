@@ -444,7 +444,7 @@
   }
 }
 @container studio (aspect-ratio < 1.04) and (width < 520px) {
-  .kw-top [data-control='photo'] span {
+  .kw-top :is([data-control='garden'],[data-control='photo']) span {
     display: none;
   }
   .kw-side {

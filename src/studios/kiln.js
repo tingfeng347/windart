@@ -37,7 +37,7 @@ function stamp(id) {
   )
 }
 
-export function createKiln(host, language) {
+export function createKiln(host, language, go) {
   host.className = 'studio kiln'
   host.innerHTML = `<div class="shop-page pottery">
     <div class="kw-light"></div>
@@ -196,7 +196,8 @@ export function createKiln(host, language) {
     tr = choice(lang)
     get('.kw-top').innerHTML = `
     <div class="kw-brand"><strong>Kiln<span>.</span></strong>${demoButton(lang)}</div>
-    <nav>${button('photo', 'camera', tr('保存作品图', 'Save portrait'), tr('作品图', 'Portrait'))}
+    <nav>${button('garden', 'garden', tr('带到借景插花', 'Arrange in the garden'), tr('去插花', 'Garden'))}
+    ${button('photo', 'camera', tr('保存作品图', 'Save portrait'), tr('作品图', 'Portrait'))}
     ${button('stl', 'download', tr('导出 STL 模型', 'Export STL model'), tr('模型 STL', 'Model STL'))}</nav>`
     get('.kw-side').innerHTML =
       `<span></span><b>${tr('一日陶坊', 'WHEEL STUDIO')}</b><i></i><small class="kw-measure"></small>`
@@ -334,6 +335,10 @@ export function createKiln(host, language) {
   onCommand(host, (command) => {
     const [key, number] = command.split('-'),
       id = Number(number)
+    if (key === 'garden') {
+      go('garden', { vessel: structuredClone(p) })
+      return
+    }
     if (key === 'photo') {
       photo()
       return

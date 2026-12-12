@@ -1,0 +1,361 @@
+.garden {
+  background: #30261c;
+  color: #fff6de;
+}
+.gd-page {
+  --pad: clamp(18px, 3.9cqw, 100px);
+  --edge: clamp(20px, 4.5cqh, 68px);
+  position: relative;
+  font: 520 clamp(14px, 1.15cqw, 22px) / 1.4 var(--sans);
+}
+.gd-art {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.gd-art:active {
+  cursor: grabbing;
+}
+.gd-art:focus-visible {
+  outline: 2px solid #eee4d6;
+  outline-offset: -5px;
+}
+.gd-page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, #180b04b8, transparent 20%, transparent 75%, #100b07b5);
+}
+.gd-head,
+.gd-brand,
+.gd-head nav,
+.gd-foot,
+.gd-seasons,
+.gd-guide,
+.gd-hour,
+.gd-weather,
+.gd-dresser header,
+.gd-shelf > div:not(.gd-options) {
+  display: flex;
+  align-items: center;
+}
+.gd-head,
+.gd-foot {
+  position: absolute;
+  z-index: 1;
+  left: var(--pad);
+  right: var(--pad);
+  justify-content: space-between;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 5px #1e130daa);
+}
+.gd-head {
+  top: var(--edge);
+}
+.gd-head button,
+.gd-foot button,
+.gd-hour {
+  pointer-events: auto;
+  min-height: 40px;
+}
+.gd-brand {
+  gap: 0.65em;
+}
+.gd-brand h1 {
+  font:
+    600 clamp(29px, 3.3cqw, 64px) / 1 'Kaiti SC',
+    'STKaiti',
+    var(--serif);
+  letter-spacing: 0.13em;
+}
+.gd-brand:lang(en) h1 {
+  font: 530 clamp(23px, 2.4cqw, 46px) / 1 var(--serif);
+  letter-spacing: -0.045em;
+}
+.gd-brand b {
+  font: 600 0.86em/1.12 var(--serif);
+  border: 1px solid #ffdbb4;
+  outline: 2px solid #a22b18;
+  background: #ad321b;
+  color: #ffeed2;
+  padding: 1px;
+  border-radius: 4px 2px 4px 1px;
+}
+.gd-head nav {
+  gap: 1.4em;
+}
+.gd-head nav button {
+  min-width: 34px;
+}
+.gd-head [data-control='post'] {
+  background: #fff3d9;
+  color: #38261c;
+  border-radius: 4px;
+  padding: 0 1.05em;
+}
+.gd-foot {
+  bottom: max(var(--edge), env(safe-area-inset-bottom));
+}
+.gd-seasons {
+  gap: clamp(15px, 2.15cqw, 45px);
+  font: 560 1.32em/1 var(--serif);
+}
+.gd-seasons:lang(en) {
+  font-size: 1.04em;
+  gap: 1em;
+}
+.gd-seasons button {
+  position: relative;
+}
+.gd-seasons button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  height: 2px;
+  width: 100%;
+  bottom: -2px;
+  background: #ffd599;
+}
+.gd-guide {
+  gap: 0.52em;
+  font-size: 0.88em;
+  font-weight: 430;
+}
+.gd-guide button {
+  width: 35px;
+}
+.gd-weather {
+  gap: 1.73em;
+}
+.gd-weather button {
+  gap: 0.53em;
+}
+.gd-weather button::before {
+  content: '';
+  width: 0.53em;
+  height: 0.53em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.gd-weather button[aria-pressed='true']::before {
+  background: #ffda91;
+  box-shadow: 0 0 10px #ffe9c0;
+}
+.gd-hour {
+  gap: 0.68em;
+}
+.gd-hour svg {
+  width: 1.2em;
+}
+.gd-hour input {
+  width: clamp(94px, 12cqw, 286px);
+  margin: 0;
+  height: 30px;
+  appearance: none;
+  background: linear-gradient(to right, #ffce73, #bdd1e7) center/100% 2px no-repeat;
+}
+.gd-hour input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff5df;
+}
+.gd-hour input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff5df;
+}
+.gd-hour output {
+  font: 500 1em var(--mono);
+}
+.garden .gd-dresser {
+  --ink: #37382a;
+  --tea: #57684d;
+  width: min(435px, 92cqw);
+  color: var(--ink);
+  background: #f5f1e5;
+  border-radius: 8px;
+  padding: 20px 24px;
+  display: none;
+}
+.garden .gd-dresser[open] {
+  display: flex;
+  flex-direction: column;
+}
+.gd-dresser header,
+.gd-shelf > div:not(.gd-options) {
+  flex: none;
+  justify-content: space-between;
+}
+.gd-dresser h2 {
+  font: 590 1.6em var(--serif);
+}
+.gd-dresser h3 {
+  font: 580 1.14em var(--serif);
+  margin: 0.9em 0;
+}
+.gd-dresser button {
+  min-width: 35px;
+  min-height: 35px;
+}
+.gd-shelf {
+  overflow-y: auto;
+  padding: 0 5px 5px 0;
+  scrollbar-width: thin;
+}
+.gd-shelf > div > button[data-control='kiln'],
+.gd-shelf > div > button[data-control='pollen'] {
+  flex-direction: row-reverse;
+  color: var(--tea);
+  font-size: 0.92em;
+}
+.gd-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.gd-options button {
+  flex-direction: column;
+  font-size: 0.86em;
+  padding: 5px 2px;
+  gap: 4px;
+  border: 1px solid #c8c5b8;
+  border-radius: 4px;
+}
+.gd-options canvas {
+  width: 100%;
+  max-width: 73px;
+}
+.gd-options [aria-pressed='true'] {
+  border-color: var(--tea);
+  background: #dfe4cd;
+  box-shadow: inset 0 0 0 1px var(--tea);
+}
+.gd-dresser > [data-control='close'] {
+  flex: none;
+  background: var(--tea);
+  color: #fffbe7;
+  border-radius: 4px;
+  margin-top: 18px;
+  min-height: 44px;
+}
+@container studio (max-width: 990px) {
+  .gd-guide span {
+    display: none;
+  }
+  .gd-weather {
+    gap: 14px;
+  }
+  .gd-seasons {
+    font-size: 16px;
+  }
+}
+@container studio (max-width: 735px) {
+  .gd-page {
+    font-size: 13px;
+    --edge: 20px;
+  }
+  .gd-guide {
+    display: none;
+  }
+  .gd-head nav {
+    gap: 8px;
+  }
+  .gd-head [data-control='post'] {
+    padding: 0 10px;
+    min-height: 36px;
+  }
+  .gd-head [data-control='arrange'] span {
+    display: none;
+  }
+  .gd-head [data-control='arrange'] {
+    min-width: 34px;
+  }
+  .gd-brand:lang(en) b {
+    display: none;
+  }
+  .gd-brand {
+    gap: 4px;
+  }
+  .gd-brand:lang(en) h1 {
+    font-size: 21px;
+    max-width: 4.8em;
+  }
+  .gd-seasons:lang(en) {
+    font-size: 12px;
+    gap: 8px;
+  }
+  .gd-hour {
+    gap: 5px;
+  }
+  .gd-hour input {
+    width: 12cqw;
+  }
+}
+@container studio (max-width: 620px) and (orientation: portrait) {
+  .gd-foot {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: 1fr auto;
+    bottom: max(17px, env(safe-area-inset-bottom));
+  }
+  .gd-guide {
+    display: flex;
+    grid-area: 1/2;
+  }
+  .gd-seasons {
+    justify-content: space-between;
+    padding-right: 8cqw;
+  }
+  .gd-seasons:lang(en) {
+    font-size: 14px;
+  }
+  .gd-weather {
+    grid-column: 1/-1;
+    justify-content: space-between;
+  }
+  .gd-hour {
+    gap: 8px;
+  }
+  .gd-hour input {
+    width: 36cqw;
+  }
+  .gd-page::after {
+    background: linear-gradient(#180b04ba, transparent 21%, transparent 68%, #100b07d4);
+  }
+}
+@container studio (max-width:375px) {
+  .gd-head [data-control='post'] span {
+    display: none;
+  }
+  .gd-head nav {
+    gap: 4px;
+  }
+  .gd-dresser .gd-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container studio (max-height:490px) {
+  .gd-page {
+    --edge: 6px;
+    --pad: 12px;
+    font-size: 12px;
+  }
+  .gd-seasons {
+    gap: 1em;
+    font-size: 14px;
+  }
+  .gd-brand h1 {
+    font-size: 23px;
+  }
+  .gd-head [data-control='post'] {
+    min-height: 32px;
+  }
+  .gd-seasons button[aria-pressed='true']::after {
+    bottom: 4px;
+  }
+}

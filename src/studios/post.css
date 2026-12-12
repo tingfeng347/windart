@@ -8,7 +8,7 @@
   isolation: isolate;
   position: relative;
   color: #182f33;
-  font: 550 var(--type)/1.25 var(--sans);
+  font: 550 var(--type) / 1.25 var(--sans);
 }
 .moonlit .far-page {
   color: #fcf4d9;
@@ -60,7 +60,7 @@
   top: max(4.6cqh, env(safe-area-inset-top));
 }
 .far-brand {
-  font: italic 570 clamp(27px, min(3.35cqw, 5.95cqh), 85px)/1 var(--serif);
+  font: italic 570 clamp(27px, min(3.35cqw, 5.95cqh), 85px) / 1 var(--serif);
   gap: 0.22em;
   letter-spacing: -0.08em;
 }
@@ -142,6 +142,24 @@
 }
 .far-guide svg {
   width: 1.25em;
+}
+.far-garden .far-guide button {
+  min-height: 38px;
+  pointer-events: auto;
+}
+.far-garden .far-art {
+  cursor: default !important;
+}
+.far-garden .far-page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#100d0a7d, transparent 24%, transparent 70%, #100d0aa3);
+  pointer-events: none;
+}
+.far-garden .far-art {
+  z-index: -2;
 }
 .post .far-write {
   --card: #fbf4df;
