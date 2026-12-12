@@ -1,13 +1,13 @@
 # WindArt
 
-WindArt 收录了十件浏览器互动作品。用自己培育的花做邮票，画一道山脊，配一段鼓点，就能寄出一张有声音的明信片。
+WindArt 收录了十三件浏览器互动作品。转动雕塑，让墙上的碎影拼成一只燕子。也可以把自己种的花插进亲手做的陶瓶，连同窗外的四季寄给朋友。
 
 [在线体验](https://tingfeng347.github.io/windart/) · [作品预览](docs/PREVIEWS.md) · [本地体验](#本地体验) · [使用指南](docs/GUIDE.md)
 
 <a href="https://tingfeng347.github.io/windart/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/gallery-dark.webp">
-    <img src="docs/gallery.webp" alt="WindArt 作品集，展示花种实验室、轨道唱机、远方邮局等十件作品">
+    <img src="docs/gallery.webp" alt="WindArt 作品集，展示光影雕塑馆、微粒暗房、借景等十三件作品">
   </picture>
 </a>
 
@@ -15,6 +15,9 @@ WindArt 收录了十件浏览器互动作品。用自己培育的花做邮票，
 
 | 作品 | 类型 | 试一试 |
 | --- | --- | --- |
+| [光影雕塑馆 · Shadow](https://tingfeng347.github.io/windart/?demo=shadow) | 三维光影 | 把悬空的碎片转到合适的角度，或写一个字做自己的雕塑。 |
+| [微粒暗房 · Grain](https://tingfeng347.github.io/windart/?demo=grain) | 照片创作 | 拖入一张照片，看星尘、针雕、玻璃和丝线如何重现它。 |
+| [借景 · Borrowed Garden](https://tingfeng347.github.io/windart/?demo=garden) | 四季窗景 | 给窗前换一束花，等夏夜的萤火亮起，寄一张明信片。 |
 | [花种实验室 · Pollen](https://tingfeng347.github.io/windart/?demo=pollen) | 花卉培育 | 选两种花粉杂交，把喜欢的新花收进花册。 |
 | [轨道唱机 · Groove](https://tingfeng347.github.io/windart/?demo=groove) | 节奏创作 | 沿着五圈音轨编一段鼓点，听它随着唱片循环。 |
 | [远方邮局 · Faraway Post](https://tingfeng347.github.io/windart/?demo=post) | 风景明信片 | 把太阳拖到山边，等晚霞映上水面，翻到背面写信。 |
@@ -35,6 +38,6 @@ npm ci
 npm run lan
 ```
 
-打开[完整作品集](http://localhost:4173/?gallery=all)，点封面进入作品。手机和电脑连上同一 Wi-Fi 后，点作品集右上角的二维码图标，就能用手机扫码打开。
+打开[本机首页](http://localhost:4173/)即可浏览全部作品，也可以直接看[本期新作](http://localhost:4173/?gallery=new)。手机和电脑连上同一 Wi-Fi 后，点作品集右上角的二维码图标，就能用手机扫码打开。
 
 [运行与测试](docs/GUIDE.md#启动) · [静态部署](docs/GUIDE.md#静态部署) · [参考与素材来源](docs/GUIDE.md#实现和参考来源)

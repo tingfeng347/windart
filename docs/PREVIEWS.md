@@ -4,6 +4,33 @@
 
 [打开在线作品集](https://tingfeng347.github.io/windart/)，或在下方选择一件作品直接体验。
 
+## 光影雕塑馆
+
+[在线体验](https://tingfeng347.github.io/windart/?demo=shadow) · [源码](../src/studios/shadow.js)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../public/previews/shadow.zh.dark.webp">
+  <img src="../public/previews/shadow.zh.webp" alt="悬在展台上方的黄铜碎片在墙上投出归燕的轮廓">
+</picture>
+
+## 微粒暗房
+
+[在线体验](https://tingfeng347.github.io/windart/?demo=grain) · [源码](../src/studios/grain.js)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../public/previews/grain.zh.dark.webp">
+  <img src="../public/previews/grain.zh.webp" alt="星尘勾勒出红色胶片相机和蓝紫色镜头，右侧可切换针雕、玻璃和丝线">
+</picture>
+
+## 借景
+
+[在线体验](https://tingfeng347.github.io/windart/?demo=garden) · [源码](../src/studios/garden.js)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../public/previews/garden.zh.dark.webp">
+  <img src="../public/previews/garden.zh.webp" alt="月洞窗内有花瓶和茶壶，窗外是石桥、临水的亭子和锦鲤">
+</picture>
+
 ## 花种实验室
 
 [在线体验](https://tingfeng347.github.io/windart/?demo=pollen) · [源码](../src/studios/pollen.js)

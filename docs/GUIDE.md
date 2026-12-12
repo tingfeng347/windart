@@ -2,9 +2,11 @@
 
 [在线体验](https://tingfeng347.github.io/windart/) · [返回仓库](../README.md) · [作品预览](PREVIEWS.md) · [启动](#启动) · [游戏操作](#玩游戏) · [素材来源](#实现和参考来源)
 
-下文的本地链接需要先[启动服务](#启动)。打开[七件新作](http://localhost:4173/?gallery=new)可直接点图体验，也可以在[完整作品集](http://localhost:4173/?gallery=all)里按创作、游玩和商店筛选，或随机打开一个。十件作品都支持中英文，可随窗口大小和屏幕方向调整布局。
+下文的本地链接需要先[启动服务](#启动)。打开[三件新作](http://localhost:4173/?gallery=new)可直接点图体验，也可以在[完整作品集](http://localhost:4173/?gallery=all)里按创作、游玩和商店筛选，或随机打开一件。十三件作品都支持中英文，可随窗口大小和屏幕方向调整布局。
 
-通过九点菜单可以切换作品、返回作品集、切换语言或进入浏览器全屏。蓝图掌机和两家商店的菜单底部另有原站链接。支持原生全屏的浏览器中，按 Esc 可退出全屏。
+点九点图标，顶部是当前作品，下面列出其他作品。点封面回到当前画面，点「作品集」浏览大图。掌机的组装、游戏库、设备和操作说明都在掌机封面下方。也可以用方向键选择作品，按 Enter 打开，按 Esc 收起菜单。两家商店保留了原站入口。
+
+![英文横屏的 WindArt 作品切换菜单](menu.webp)
 
 ## 切换外观
 
@@ -14,7 +16,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="studios-dark.png">
-  <img alt="七件新作" src="studios.png">
+  <img alt="光影雕塑馆、微粒暗房和借景的作品集封面" src="studios.png">
 </picture>
 
 [亮色预览](studios.png) · [暗色预览](studios-dark.png)
@@ -36,7 +38,7 @@ npm run lan
 | `npm run build` | 生成静态文件到 `dist/` |
 | `npm run preview` | 本机预览静态构建 |
 | `npm run lan` | 构建并启动局域网服务，支持扫码和链接接力 |
-| `npm run previews` | 用 Chrome 的空白会话重新截取中英文、亮暗色共 40 张作品集封面并构建 |
+| `npm run previews` | 用 Chrome 的空白会话重新截取中英文、亮暗色共 52 张作品集封面并构建 |
 | `npm test` | 测试游戏、存档、各工作室的计算逻辑、货架尺寸和接力接口 |
 | `npm run test:browser` | 使用已安装的 Chrome 和临时回环服务验证完整交互，可通过 `CHROME_PATH` 指定浏览器 |
 
@@ -44,13 +46,21 @@ npm run lan
 
 ## 静态部署
 
-[线上作品集](https://tingfeng347.github.io/windart/)默认展示全部十件作品。分享单件作品时，复制地址栏中的链接即可，例如[远方邮局](https://tingfeng347.github.io/windart/?demo=post)。本地模式默认打开蓝图掌机。
+[本机首页](http://localhost:4173/)和 [GitHub Pages](https://tingfeng347.github.io/windart/) 都默认打开作品集的「全部」分类。要直接进入[蓝图掌机](http://localhost:4173/?demo=arcade)，使用 `?demo=arcade`。分享单件作品时，复制地址栏中的链接即可，例如[远方邮局](https://tingfeng347.github.io/windart/?demo=post)。
 
 在仓库的 **Settings → Pages** 中选择 **GitHub Actions** 作为发布来源。[发布工作流](../.github/workflows/pages.yml)在推送到 `main` 时使用 Node.js 24 安装依赖、运行测试，随后构建并发布 `dist/`。在本机执行 `VITE_GITHUB_PAGES=true npm run build` 和 `npm run preview` 可以预览同一版本。
 
 [GitHub Pages 只托管静态文件](https://docs.github.com/zh/pages/getting-started-with-github-pages/what-is-github-pages)。线上版可直接扫码分享作品集或明信片，游戏进度保存在当前浏览器。游戏的跨设备接力需要[局域网服务](../scripts/serve.mjs)，只在本地版提供。
 
-## 七件新作
+## 三件新作
+
+- [光影雕塑馆](http://localhost:4173/?demo=shadow)里，拖动雕塑，让墙上的碎影拼成归燕。按住 Shift 可以微调，接近目标时会自动对齐。点「自制雕塑」输入一个字，或用手指画轮廓，再试试黄铜、胡桃木和雾面玻璃。
+- [微粒暗房](http://localhost:4173/?demo=grain)接受拖放或从设备打开照片。选星尘、针雕、玻璃或丝线，调整密度、起伏和光向。拖动旋转，滚轮或双指缩放，双击复位。照片只在本机处理，刷新后会回到胶片相机示例图。浏览器会记住材质和三个滑杆的值。
+- [借景](http://localhost:4173/?demo=garden)里，拖动画面换视角，轻点池水，调时间和天气。花种实验室和一日陶坊的「去插花」可以把作品带到窗前。「寄明信片」会把窗景交给远方邮局，可继续写字、换邮票或配乐。点「原风景」能恢复之前的山水画稿。
+
+三件作品均支持导出 PNG。未启用 WebGL 2 时提供 Canvas 简化预览，光泽、景深和动态天气等细节会有差异。[实现、参考作品与示例图来源](ARTWORKS.md)
+
+## 其他创作和游玩作品
 
 | 入口 | 可以试什么 | 实现 |
 | --- | --- | --- |
@@ -141,7 +151,7 @@ npm run lan
 
 [主题测试](../scripts/appearance.mjs)验证系统外观实时切换、手动选择的优先级、刷新与多标签页同步、中英文封面切换、手机菜单及已编辑明信片的光线保留。[主题控制](../src/theme.js)独立于游戏存档和分享链接。
 
-[创作逻辑测试](../tests/studios.test.js)覆盖花种复现、音频混音、明信片往返、时间回拨、网格方向和边界、轨道连通与纸样分条。[作品集浏览器测试](../scripts/studios.mjs)覆盖实图导航、三个演示间的作品传递、独立会话收件、PNG、WAV 和 STL 下载、横竖屏与无 WebGL 预览。
+[创作逻辑测试](../tests/studios.test.js)覆盖花种复现、音频混音、明信片往返、时间回拨、网格方向和边界、轨道连通与纸样分条。[新作测试](../tests/artworks.test.js)检查几何投影、图像采样和庭院明信片编码。[作品集浏览器测试](../scripts/studios.mjs)覆盖实图导航、跨作品传递、独立会话收件、PNG、WAV 和 STL 下载、横竖屏与无 WebGL 预览。
 
 [单元与集成测试](../tests/)覆盖游戏画面重放、平台三关通关、迷宫连通性、异常输入、一次性接力、过期、容量、文件范围和柜体尺寸。[浏览器脚本](../scripts/smoke.mjs)在两个独立会话中比较接力前后的画布 RGBA 摘要，检查演示区域的四边与窗口对齐，并验证模拟触屏、手柄、原生全屏、方向切换、WebGL 降级和本地购物流程。
 
