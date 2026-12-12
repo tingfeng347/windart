@@ -5,7 +5,44 @@ const quick = '[data-action="toggleTheme"]'
 const palette = (p, value, mode = value) =>
   p.waitForSelector('html[data-theme="' + value + '"][data-theme-mode="' + mode + '"]')
 
+// Hold the application scripts so even a single frame of the HTML shell is observable.
+async function firstPaint({ openPage, frame, url }) {
+  const p = await openPage({ colorScheme: 'dark' })
+  const tint = () => p.getAttribute('meta[name=theme-color]', 'content')
+  const paper = (selector) => p.locator(selector).evaluate((el) => getComputedStyle(el).backgroundColor)
+  await p.goto(url)
+  await p.waitForSelector('#gallery[open]')
+  for (const demo of ['', 'pollen']) {
+    if (demo) await p.emulateMedia({ colorScheme: 'light' })
+    await palette(p, demo ? 'light' : 'dark', 'system')
+    const background = await paper('#gallery')
+    const color = await tint()
+    const gate = Promise.withResolvers()
+    await p.route('**/*.js', async (route) => {
+      await gate.promise
+      await route.continue()
+    })
+    try {
+      if (demo) await p.goto(url + '?demo=' + demo, { waitUntil: 'commit' })
+      else await p.reload({ waitUntil: 'commit' })
+      await p.waitForSelector('#gallery', { state: 'attached' })
+      await frame(p)
+      assert(await p.locator('#arcade').isHidden(), 'Pocket Arcade flashed before startup')
+      assert.equal(await paper('html'), background)
+      assert.equal(await tint(), color)
+    } finally {
+      gate.resolve()
+    }
+    await p.waitForSelector(demo ? '#shop .studio' : '#gallery[open]')
+    await p.unroute('**/*.js')
+    assert(await p.locator('#arcade').isHidden())
+    assert.equal(await tint(), color)
+  }
+  await p.close()
+}
+
 export async function appearance({ openPage, openMenu, frame, url }) {
+  await firstPaint({ openPage, frame, url })
   const p = await openPage(
     { colorScheme: 'light', viewport: { width: 390, height: 844 }, hasTouch: true },
     true,
@@ -116,5 +153,5 @@ export async function appearance({ openPage, openMenu, frame, url }) {
   await palette(p, 'dark')
   assert.equal(await draft(), saved)
   await p.context().close()
-  console.log('Themes, system changes, bilingual covers, cross-tab preferences and authored lighting passed')
+  console.log('First paint, themes, bilingual covers, cross-tab preferences and authored lighting passed')
 }

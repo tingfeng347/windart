@@ -1,7 +1,6 @@
 /* One preference for the shell. Each studio defines its own paper and ink. */
 :root[data-theme='light'] {
   color-scheme: light;
-  background: #ecf5ff;
   color: #151518;
 }
 :root[data-theme='light'] :is(button, a):focus-visible {
