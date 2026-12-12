@@ -1,0 +1,444 @@
+.grain {
+  --ink: #181d23;
+  --paper: #e9edf1;
+  --soft: #596171;
+  --mark: #284fb2;
+  --tint: #ccd9fd;
+  --line: #bcc4d1;
+  background: var(--paper);
+  color: var(--ink);
+}
+[data-theme='dark'] .grain {
+  --paper: #191d25;
+  --ink: #f3f5fa;
+  --soft: #b4bdcc;
+  --line: #3d4554;
+  --mark: #b4cbff;
+  --tint: #273957;
+}
+.gr-page {
+  --pad: clamp(18px, 2.55cqw, 56px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(288px, 24.5cqw, 425px);
+  grid-template-rows: clamp(65px, 9.7cqh, 98px) minmax(0, 1fr);
+  font: 530 clamp(14px, 1.04cqw, 21px) / 1.35 var(--display);
+}
+.gr-head,
+.grain-logo,
+.gr-file,
+.gr-title,
+.gr-actions,
+.gr-actions div {
+  display: flex;
+  align-items: center;
+}
+.gr-head {
+  grid-column: 1/-1;
+  padding: 0 var(--pad);
+  border-bottom: 1px solid var(--line);
+  gap: 1em;
+}
+.grain-logo {
+  font: 850 clamp(32px, 2.9cqw, 55px) / 1 var(--display);
+  letter-spacing: -0.073em;
+  gap: 0.18em;
+}
+.grain-logo > svg {
+  width: 0.94em;
+  height: 0.94em;
+}
+.grain-logo button {
+  margin-left: 6px;
+}
+.gr-file {
+  gap: 1.1em;
+  margin: 0 auto;
+  min-width: 0;
+  color: var(--soft);
+}
+.gr-name {
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.gr-count {
+  flex: none;
+  font: 500 0.88em/1 var(--mono);
+  padding: 3px 0 3px 1.3em;
+  border-left: 1px solid var(--line);
+}
+.gr-head [data-control] {
+  min-height: 40px;
+  padding: 0.72em 1.2em;
+  border-radius: 7px;
+  font-weight: 640;
+  white-space: nowrap;
+}
+.gr-head [data-control='upload'] {
+  border: 1px solid var(--line);
+}
+.gr-head [data-control='sample'] {
+  padding: 5px;
+}
+.gr-head [data-control='export'] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.gr-bench {
+  position: relative;
+  background: #080a0e;
+  color: #e8eefa;
+  overflow: hidden;
+}
+.gr-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.gr-photo:active {
+  cursor: grabbing;
+}
+.gr-photo:focus-visible {
+  outline: 2px solid #bcceff;
+  outline-offset: -3px;
+}
+.gr-loading,
+.gr-drop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.gr-drop {
+  background: #152037c4;
+  border: 3px dashed #c5d7ff;
+  font-size: 1.5em;
+}
+.gr-aim {
+  position: absolute;
+  inset: var(--pad) var(--pad) calc(var(--pad) + 36px);
+  pointer-events: none;
+}
+.gr-aim i {
+  width: 14px;
+  height: 14px;
+  position: absolute;
+  border: solid #ced8ef80;
+  border-width: 1px 0 0 1px;
+}
+.gr-aim i:nth-child(2) {
+  right: 0;
+  transform: rotate(90deg);
+}
+.gr-aim i:nth-child(3) {
+  bottom: 0;
+  transform: rotate(-90deg);
+}
+.gr-aim i:nth-child(4) {
+  bottom: 0;
+  right: 0;
+  transform: rotate(180deg);
+}
+.gr-actions {
+  position: absolute;
+  inset: auto var(--pad) 12px;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.gr-actions > span {
+  color: #bdc4ce;
+  font: 500 0.9em/1.3 var(--sans);
+  text-shadow: 0 1px 4px #000;
+}
+.gr-actions div {
+  pointer-events: auto;
+  border-radius: 6px;
+  background: #1d222bee;
+  font: 0.86em/1 var(--mono);
+}
+.gr-actions button {
+  height: 36px;
+  width: 38px;
+}
+.gr-actions [data-control='home'] {
+  width: 56px;
+}
+.gr-tools {
+  padding: clamp(18px, 4cqh, 70px) var(--pad) 12px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 3.8cqh, 55px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.gr-title {
+  justify-content: space-between;
+}
+.gr-title h1 {
+  font: 730 1.65em/1.2 var(--display);
+  letter-spacing: -0.03em;
+}
+.gr-title button {
+  width: 34px;
+  height: 34px;
+  color: var(--soft);
+}
+.gr-process {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.gr-process button {
+  padding: 5px 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  flex-direction: column;
+  font-size: 0.96em;
+}
+.gr-process button[aria-pressed='true'] {
+  color: var(--mark);
+  border-color: var(--mark);
+  box-shadow: inset 0 0 0 1px;
+  background: var(--tint);
+}
+.gr-swatch {
+  width: 100%;
+  height: clamp(40px, 8.2cqh, 105px);
+  border-radius: 4px;
+  background-color: #0e1729;
+  overflow: hidden;
+}
+.gr-swatch::before {
+  content: '';
+  width: 135%;
+  height: 160%;
+  rotate: -24deg;
+  transform: skew(11deg);
+}
+.gr-dust::before {
+  background:
+    radial-gradient(#fff 7%, transparent 25%) 0 0/11px 11px,
+    radial-gradient(#c8dafa 12%, transparent 24%) 32px 12px/17px 14px,
+    radial-gradient(#798bd9 8%, transparent 25%) 6px 1px/7px 8px,
+    radial-gradient(ellipse at center, #546b9e, #0b111d 61%);
+}
+.gr-glass::before {
+  background:
+    radial-gradient(circle at 38% 26%, #fff 2%, transparent 16%) 0 0/21px 21px,
+    radial-gradient(circle, #141f36, #394f7e 44%, #c5dcff 60%, #648ac8 65%, transparent 69%) 0 0/21px 21px;
+}
+.gr-pin::before {
+  background:
+    radial-gradient(ellipse 49% 36% at 50% 32%, #eff5ff, #7993b6 87%, transparent) 0 0/13px 10px,
+    repeating-linear-gradient(to right, #111b33, #7386a8 6px, #0b1024 13px);
+}
+.gr-silk::before {
+  background:
+    radial-gradient(ellipse at 42% 4%, transparent 30%, #b3d8ff66 39%, transparent 54%),
+    repeating-radial-gradient(ellipse at 50% -145%, #141c36 0 1px, #6c9dea 2px, #d7e6ff 2.5px, #202f59 3px);
+}
+.gr-sliders {
+  display: grid;
+  gap: clamp(10px, 2.4cqh, 38px);
+}
+.gr-sliders label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 5px;
+}
+.gr-sliders output {
+  font: 500 0.91em/1.3 var(--mono);
+  color: var(--mark);
+}
+.gr-sliders input {
+  grid-column: 1/-1;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(to right, var(--mark) var(--level), var(--line) var(--level)) center/100% 3px
+    no-repeat;
+  height: 20px;
+  width: 100%;
+}
+.gr-sliders input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--mark);
+  border-radius: 50%;
+}
+.gr-sliders input::-moz-range-thumb {
+  border: 0;
+  width: 14px;
+  height: 14px;
+  background: var(--mark);
+  border-radius: 50%;
+}
+.gr-tools [data-control='scatter'] {
+  min-height: 45px;
+  border-radius: 7px;
+  background: var(--tint);
+  color: var(--mark);
+  font-weight: 650;
+  margin-top: auto;
+}
+.gr-tools p {
+  color: var(--soft);
+  text-align: center;
+  font-size: 0.85em;
+  margin: -1em 0 0.6em;
+}
+@container studio (min-width: 741px) and (max-height: 660px) {
+  .gr-page {
+    grid-template-rows: 54px 1fr;
+  }
+  .gr-tools {
+    gap: 12px;
+    padding: 10px 20px;
+  }
+  .gr-swatch {
+    height: clamp(28px, 7cqh, 43px);
+  }
+  .gr-sliders {
+    gap: 8px;
+  }
+  .gr-tools p {
+    display: none;
+  }
+}
+@container studio (max-width: 740px) and (orientation: portrait) {
+  .gr-page {
+    grid-template-columns: 100%;
+    grid-template-rows: 60px minmax(0, 1fr) auto;
+    --pad: 15px;
+    font-size: 13px;
+  }
+  .gr-head {
+    gap: 8px;
+  }
+  .grain-logo {
+    font-size: 26px;
+    gap: 0;
+    margin-right: auto;
+  }
+  .grain-logo button {
+    margin: 0;
+  }
+  .gr-file,
+  .gr-title h1,
+  .gr-tools p,
+  .gr-head [data-control='export'] span {
+    display: none;
+  }
+  .gr-head [data-control] {
+    min-height: 36px;
+    padding: 6px 9px;
+  }
+  .gr-tools {
+    display: grid;
+    grid-template-columns: 1fr 38px;
+    padding: 14px var(--pad) max(12px, env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+  .gr-title {
+    grid-area: 3/2;
+  }
+  .gr-process {
+    grid-column: 1/-1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .gr-process button {
+    padding: 4px;
+  }
+  .gr-swatch {
+    height: clamp(18px, 4.2cqh, 46px);
+  }
+  .gr-sliders {
+    grid-column: 1/-1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .gr-sliders label {
+    min-width: 0;
+    row-gap: 1px;
+  }
+  .gr-tools [data-control='scatter'] {
+    grid-area: 3/1;
+    min-height: 36px;
+  }
+  .gr-actions {
+    bottom: 8px;
+  }
+  .gr-actions div {
+    font-size: 11px;
+  }
+  .gr-actions button {
+    width: 30px;
+    height: 32px;
+  }
+  .gr-actions > span {
+    max-width: 48%;
+    font-size: 11px;
+  }
+}
+@container studio (max-height: 510px) and (orientation: landscape) {
+  .gr-page {
+    --pad: 14px;
+    font-size: 12px;
+    grid-template-columns: minmax(0, 1fr) clamp(222px, 32cqw, 290px);
+    grid-template-rows: 46px 1fr;
+  }
+  .gr-head [data-control] {
+    min-height: 32px;
+    padding: 4px 10px;
+  }
+  .grain-logo {
+    font-size: 24px;
+  }
+  .gr-tools {
+    padding: 9px var(--pad);
+    gap: 8px;
+  }
+  .gr-tools p,
+  .gr-actions > span,
+  .gr-file {
+    display: none;
+  }
+  .grain-logo {
+    margin-right: auto;
+  }
+  .gr-title h1 {
+    font-size: 16px;
+  }
+  .gr-title button {
+    height: 24px;
+  }
+  .gr-process {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .gr-process button {
+    font-size: 11px;
+    padding: 4px;
+  }
+  .gr-swatch {
+    height: 20px;
+  }
+  .gr-sliders {
+    gap: 5px;
+  }
+  .gr-sliders label {
+    row-gap: 0;
+  }
+  .gr-sliders input {
+    height: 17px;
+  }
+  .gr-tools [data-control='scatter'] {
+    min-height: 32px;
+  }
+}
