@@ -50,20 +50,38 @@ export async function appearance({ openPage, openMenu, frame, url }) {
   await p.locator('#home ' + quick).tap()
   await palette(p, 'light')
   await openMenu(p)
+  const menu = p.locator('#demo-menu')
+  assert.equal(await menu.locator('a').count(), 0, 'No Pocket Arcade source link')
+  assert.equal(await menu.locator('.tabs [data-tab]').count(), 12)
+  assert.equal(await menu.locator('.menu-cover [aria-current]').getAttribute('data-tab'), '0')
+  assert.equal(await menu.locator('#actions button:visible').count(), 4)
+  await p.keyboard.press('ArrowDown')
+  await p.keyboard.press('ArrowDown')
+  assert.equal(await p.getAttribute(':focus', 'data-tab'), '3', 'Arrows follow the two-column grid')
+  await p.keyboard.press('Home')
+  assert.equal(await p.getAttribute(':focus', 'data-tab'), '0')
   assert.equal(await p.getAttribute(choice('light'), 'aria-pressed'), 'true')
   await p.locator(choice('dark')).tap()
   await palette(p, 'dark')
   for (const [width, height] of [
     [500, 330],
     [568, 320],
+    [844, 390],
+    [1024, 720],
+    [390, 844],
     [320, 568],
   ]) {
     await p.setViewportSize({ width, height })
     await frame(p)
     assert(
-      await p
-        .locator('#demo-menu')
-        .evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1),
+      await menu.evaluate((el) => {
+        if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) return false
+        return [...el.querySelectorAll('button')].every((button) => {
+          if (!button.offsetWidth) return true
+          const r = button.getBoundingClientRect()
+          return button.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+        })
+      }),
       'Menu should fit ' + width + ' × ' + height,
     )
   }
@@ -76,6 +94,11 @@ export async function appearance({ openPage, openMenu, frame, url }) {
   assert.equal(await p.getAttribute(choice('system'), 'aria-pressed'), 'true')
   await p.click('[data-tab="5"]')
   await p.waitForSelector('.far-page')
+  await openMenu(p)
+  assert.equal(await menu.locator('.menu-cover [aria-current] .menu-name').innerText(), 'Faraway Post')
+  assert.equal(await menu.locator('#actions').isVisible(), false)
+  assert.equal(await menu.locator('.tabs [data-tab="0"]').count(), 1)
+  await p.keyboard.press('Escape')
   await p.emulateMedia({ colorScheme: 'dark' })
   await p.waitForSelector('.post.moonlit')
   await p.locator('.far-art').press('ArrowRight')

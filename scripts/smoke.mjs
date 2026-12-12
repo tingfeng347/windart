@@ -3,7 +3,7 @@ import { once } from 'node:events'
 import { chromium, webkit } from 'playwright-core'
 import { games } from '../src/games.js'
 import { createArcadeServer } from './serve.mjs'
-import { studios } from './studios.mjs'
+import { studios, artworks } from './studios.mjs'
 import { appearance } from './appearance.mjs'
 
 // This test never binds the development machine's LAN interface or needs
@@ -12,6 +12,7 @@ const server = await createArcadeServer({ address: () => '127.0.0.1' })
 server.listen(0, '127.0.0.1')
 await once(server, 'listening')
 const url = 'http://127.0.0.1:' + server.address().port + '/'
+const arcadeUrl = url + '?demo=arcade'
 const errors = []
 let browser
 async function openPage(options = {}, sharedContext = false) {
@@ -31,7 +32,7 @@ async function openPage(options = {}, sharedContext = false) {
   })
   return page
 }
-async function ready(page, link = url) {
+async function ready(page, link = arcadeUrl) {
   await page.goto(link)
   await page.waitForSelector('#arcade[data-renderer]')
   await page.evaluate(() => document.fonts.ready)
@@ -124,7 +125,15 @@ async function geometry(page) {
 }
 async function desktop() {
   const a = await openPage()
-  await ready(a)
+  await a.goto(url)
+  await a.waitForSelector('#gallery[open] [data-mode=all][aria-pressed=true]')
+  assert.equal(await a.title(), '互动作品集')
+  assert.equal(await a.locator('#gallery [data-project]:visible').count(), 13)
+  assert.equal(a.url(), url)
+  await a.click('#gallery [data-show=close]')
+  await a.waitForSelector('#arcade[data-renderer]')
+  assert.equal(a.url(), arcadeUrl)
+  await a.evaluate(() => document.fonts.ready)
   console.log('Display', await a.locator('#arcade').getAttribute('data-renderer'))
   assert.deepEqual(await a.locator('#game').evaluate((c) => [c.width, c.height]), [640, 576])
   await geometry(a)
@@ -187,7 +196,7 @@ async function handoff({ a, link, snapshot }) {
   await b.locator('#arcade[data-mode=phone]').waitFor()
   assert.equal(await b.locator('html').getAttribute('lang'), 'en')
   assert.equal(await digest(b), snapshot)
-  assert.equal(b.url(), url)
+  assert.equal(b.url(), arcadeUrl)
   assert.equal((await b.request.get(url + 'api/handoff/' + new URL(link).hash.slice(6))).status(), 404)
   await b.tap('#resume')
   await b.tap('#screen')
@@ -392,6 +401,7 @@ async function shops() {
   await p.locator('.fruit .sheet-close').click()
   await menuAction(p, '[data-tab="0"]')
   assert(await p.locator('#resume').isVisible())
+  assert.equal(new URL(p.url()).searchParams.get('demo'), 'arcade')
   await p.reload()
   await menuAction(p, '[data-tab="2"]')
   await press('box')
@@ -467,6 +477,7 @@ try {
   await shops()
   await appearance({ openPage, openMenu, frame, url })
   await studios({ url, openPage, menuAction, checkViewport, frame })
+  await artworks({ url, openPage, menuAction, checkViewport, frame })
   assert.deepEqual(errors, [])
 } finally {
   await browser?.close()

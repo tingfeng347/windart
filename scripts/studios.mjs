@@ -3,7 +3,21 @@ import { readFile } from 'node:fs/promises'
 import { unsealLetter } from '../src/studios/letter.js'
 import { flowerName } from '../src/studios/flowers.js'
 
-const demos = ['arcade', 'bay', 'fruup', 'pollen', 'groove', 'post', 'gravity', 'kiln', 'metro', 'press']
+const demos = [
+  'arcade',
+  'bay',
+  'fruup',
+  'pollen',
+  'groove',
+  'post',
+  'gravity',
+  'kiln',
+  'metro',
+  'press',
+  'shadow',
+  'grain',
+  'garden',
+]
 const active = '#shop .studio:not([hidden])'
 const control = (p, key) => p.locator(active + ' [data-control="' + key + '"]:visible').last()
 const click = (page, key) => control(page, key).click()
@@ -77,13 +91,17 @@ export async function studios({ url, openPage, menuAction, checkViewport, frame 
   }
   await p.goto(url + '?gallery=new&lang=zh')
   await p.waitForSelector('#gallery[open]')
-  assert.equal(await p.locator('[data-project]:visible').count(), 7)
+  assert.equal(await p.locator('[data-project]:visible').count(), 3)
+  assert.deepEqual(
+    await p.locator('[data-project]:visible').evaluateAll((links) => links.map((a) => a.dataset.project)),
+    ['shadow', 'grain', 'garden'],
+  )
   await p.click('[data-show=qr]')
   await p.waitForSelector('#phone-link canvas')
   assert.equal(new URL(await p.inputValue('#phone-link input')).searchParams.get('gallery'), 'new')
   await p.click('#phone-link header button')
   await p.click('[data-mode=all]')
-  assert.equal(await p.locator('[data-project]:visible').count(), 10)
+  assert.equal(await p.locator('[data-project]:visible').count(), 13)
   await p.click('[data-mode=play]')
   assert.equal(await p.locator('[data-project]:visible').count(), 3)
   await p.click('[data-mode=create]')
@@ -265,8 +283,10 @@ export async function studios({ url, openPage, menuAction, checkViewport, frame 
   for (const [n, slug] of demos.slice(3).entries()) {
     if (n) await menuAction(touch, '[data-tab="' + (n + 3) + '"]')
     await touch.locator('.' + slug + ' .shop-page').waitFor()
-    if (['gravity', 'kiln'].includes(slug))
+    if (['gravity', 'kiln', 'shadow', 'grain', 'garden'].includes(slug)) {
+      await touch.waitForSelector('.' + slug + '[data-renderer]')
       assert.equal(await touch.getAttribute('.' + slug, 'data-renderer'), 'fallback')
+    }
     await touch.evaluate(() => document.fonts.ready)
     for (const [width, height] of [
       [320, 568],
@@ -286,5 +306,157 @@ export async function studios({ url, openPage, menuAction, checkViewport, frame 
     }
   }
   await touch.close()
-  console.log('All seven studios fit the viewport in portrait and landscape, including canvas fallbacks')
+  console.log('All ten studios fit the viewport in portrait and landscape, including canvas fallbacks')
+}
+
+// Check actual pixels of the rendered card, not just a successful download
+// or a correctly decoded link.
+async function sampleCard(p) {
+  return p.locator('.far-front').evaluate((canvas) => {
+    const c = document.createElement('canvas')
+    c.width = 40
+    c.height = 24
+    const g = c.getContext('2d')
+    g.drawImage(canvas, 0, 0, c.width, c.height)
+    return Array.from(g.getImageData(0, 0, 40, 24).data)
+  })
+}
+export async function artworks({ url, openPage, menuAction, checkViewport, frame }) {
+  const p = await openPage({ viewport: { width: 1120, height: 700 }, colorScheme: 'light' })
+  const shaderErrors = []
+  p.on('console', (msg) => {
+    if (msg.type() === 'error' || /INVALID_OPERATION|shader error/i.test(msg.text()))
+      shaderErrors.push(msg.text().slice(0, 400))
+  })
+  const select = async (slug) => {
+    await menuAction(p, '[data-tab="' + demos.indexOf(slug) + '"]')
+    await p.locator('.' + slug + ':visible .shop-page').waitFor()
+    await frame(p)
+  }
+  const render = async (slug) => {
+    const sel = '.' + slug + '[data-renderer]'
+    await p.waitForSelector(sel)
+    const mode = await p.getAttribute(sel, 'data-renderer')
+    const gpu = await p.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))
+    if (gpu) assert.equal(mode, 'webgl')
+    await checkViewport(p, sel + ' .shop-page')
+    await checkControls(p)
+  }
+  await p.goto(url + '?gallery=new&lang=zh')
+  await p.click('[data-project=shadow]')
+  await render('shadow')
+  const first = await p.textContent('.sh-score')
+  await drag(p, '.sh-world', [0.71, 0.44], [0.8, 0.52])
+  await frame(p)
+  assert.notEqual(await p.textContent('.sh-score'), first)
+  for (let i = 0; i < 8; i++) {
+    if (await control(p, 'hint').isDisabled()) break
+    await click(p, 'hint')
+    await frame(p)
+  }
+  await p.waitForFunction(() => document.querySelector('.sh-score').textContent.includes('100%'))
+  await click(p, 'edit')
+  await p.fill('.sh-editor input', '风')
+  await click(p, 'apply')
+  assert.equal(await p.textContent('.sh-title'), '风')
+  await click(p, 'edit')
+  await click(p, 'draw')
+  await drag(p, '.sh-editor canvas', [0.16, 0.73], [0.81, 0.23])
+  await click(p, 'apply')
+  assert(Array.isArray((await stored(p, 'shadow')).ink))
+  await click(p, 'finish-2')
+  assert.equal((await stored(p, 'shadow')).finish, 2)
+  await download(p, 'export', /Shadow-6\.png$/, [3000, 1875])
+  await click(p, 'prev')
+  await click(p, 'next')
+  await menuAction(p, '#language')
+  assert.equal(await p.textContent('.sh-title'), 'Sketch')
+  await select('grain')
+  await render('grain')
+  const samples = new Set()
+  for (const k of ['dust', 'pin', 'glass', 'silk']) {
+    await click(p, k)
+    await frame(p)
+    samples.add(await p.textContent('.gr-count'))
+    assert.equal(await control(p, k).getAttribute('aria-pressed'), 'true')
+  }
+  assert.equal(samples.size, 4)
+  await p.locator('[data-param=depth]').press('ArrowRight')
+  assert.equal((await stored(p, 'grain')).depth, 39)
+  await click(p, 'in')
+  assert.equal(await control(p, 'home').textContent(), '120%')
+  await click(p, 'home')
+  await drag(p, '.gr-photo', [0.37, 0.42], [0.46, 0.51])
+  await click(p, 'scatter')
+  await click(p, 'scatter')
+  const image = await readFile(new URL('../public/previews/post.zh.webp', import.meta.url))
+  await p
+    .locator('.grain input[type=file]')
+    .setInputFiles({ name: 'sample.webp', mimeType: 'image/webp', buffer: image })
+  await p.waitForFunction(() => document.querySelector('.gr-name').textContent === 'sample.webp')
+  const settings = await stored(p, 'grain')
+  assert.deepEqual(Object.keys(settings).sort(), ['density', 'depth', 'light', 'mode'])
+  await download(p, 'export', /Grain-silk\.png$/, [3200, 2007])
+  await click(p, 'sample')
+  await select('pollen')
+  await click(p, 'donor-2')
+  await click(p, 'breed')
+  const flower = await stored(p, 'flowers.last')
+  await click(p, 'garden')
+  await render('garden')
+  assert.deepEqual((await stored(p, 'garden')).flower, flower)
+  await click(p, 'arrange')
+  await click(p, 'kiln')
+  await p.waitForSelector('.kiln[data-renderer]')
+  await click(p, 'shape-3')
+  await click(p, 'glaze-2')
+  await click(p, 'garden')
+  await render('garden')
+  assert.deepEqual((await stored(p, 'garden')).vessel, await stored(p, 'kiln'))
+  await click(p, 'season-2')
+  await p.locator('.gd-hour input').press('ArrowLeft')
+  await drag(p, '.gd-art', [0.53, 0.37], [0.44, 0.4])
+  const g = await stored(p, 'garden')
+  assert.equal(g.season, 2)
+  assert.equal(g.minute, 975)
+  assert(g.pan !== 0)
+  await download(p, 'export', /Garden-Autumn\.png$/, [3000, 1875])
+  await click(p, 'post')
+  await p.waitForSelector('.far-write[open]')
+  await p.fill('.far-note textarea', '听风与秋色')
+  await click(p, 'flip')
+  const original = await sampleCard(p)
+  assert(new Set(original).size > 50)
+  await click(p, 'qr')
+  await p.waitForSelector('#phone-link canvas')
+  const link = await p.inputValue('#phone-link input')
+  const letter = unsealLetter(new URL(link).hash.slice(8))
+  assert.equal(letter.world.garden.season, 2)
+  assert.equal(letter.world.garden.vessel.glaze, 2)
+  assert.deepEqual(letter.world.garden.flower, flower)
+  await p.click('#phone-link header button')
+  const receiver = await openPage({ viewport: { width: 390, height: 844 }, hasTouch: true })
+  await receiver.goto(link)
+  await receiver.waitForSelector('.far-write[open]')
+  assert.equal(await receiver.inputValue('.far-note textarea'), '听风与秋色')
+  await control(receiver, 'flip').tap()
+  const received = await sampleCard(receiver)
+  const diff = received.reduce((total, v, i) => total + Math.abs(v - original[i]), 0) / received.length
+  assert(diff < 3, 'Received postcard colour drift: ' + diff)
+  assert.equal(await stored(receiver, 'post.draft'), null)
+  await click(receiver, 'close')
+  await receiver.locator('.far-header [data-control=garden]').tap()
+  await receiver.waitForSelector('.garden[data-renderer]')
+  assert.equal((await stored(receiver, 'garden')).pan, g.pan)
+  await receiver.close()
+  await click(p, 'close')
+  await click(p, 'landscape')
+  assert.equal((await stored(p, 'post.draft')).world.garden, undefined)
+  await click(p, 'undo')
+  assert.equal((await stored(p, 'post.draft')).world.garden.season, 2)
+  await p.close()
+  assert.deepEqual(shaderErrors, [])
+  console.log(
+    'Shadow projections, Grain photo processing, Garden, PNGs and independently rendered postcards passed',
+  )
 }
