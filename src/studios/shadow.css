@@ -1,0 +1,360 @@
+.shadow {
+  --ink: #2d251e;
+  --base: #f4f0e7;
+  color: var(--ink);
+  background: var(--base);
+}
+[data-theme='dark'] .shadow {
+  --ink: #fffbf4;
+  --base: #1e1c1b;
+}
+.sh-page {
+  --pad: clamp(23px, 4cqw, 84px);
+  --edge: clamp(22px, 4.5cqh, 65px);
+  --rule: color-mix(in srgb, currentColor 36%, transparent);
+  font: 560 clamp(14px, 1.08cqw, 21px) / 1.4 var(--sans);
+}
+.sh-world {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.sh-world:active {
+  cursor: grabbing;
+}
+.shadow .studio-notice {
+  bottom: auto;
+  top: 12%;
+  font-size: 13px;
+}
+.sh-world:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+}
+.sh-head,
+.sh-logo,
+.sh-head nav,
+.sh-foot,
+.sh-help,
+.sh-materials,
+.sh-nav,
+.sh-editor header,
+.sh-edit-tools,
+.sh-editor nav {
+  display: flex;
+  align-items: center;
+}
+.sh-head,
+.sh-foot,
+.sh-task,
+.sh-caption {
+  position: absolute;
+  pointer-events: none;
+}
+.sh-head,
+.sh-foot {
+  left: var(--pad);
+  right: var(--pad);
+  justify-content: space-between;
+}
+.sh-head {
+  top: var(--edge);
+}
+.sh-logo {
+  font: 640 clamp(30px, 3.1cqw, 60px) / 1 var(--serif);
+  letter-spacing: -0.075em;
+  gap: 0.17em;
+}
+.sh-logo > svg {
+  width: 0.97em;
+}
+.sh-logo button {
+  margin-left: 0.3em;
+}
+.sh-head nav {
+  gap: 1.55em;
+}
+.sh-page button {
+  pointer-events: auto;
+  min-height: 40px;
+}
+.sh-head [data-control='export'],
+.sh-editor [data-control='apply'] {
+  background: var(--ink);
+  color: var(--base);
+  padding: 0 1.34em;
+  border-radius: 8em;
+}
+.sh-caption {
+  left: var(--pad);
+  top: max(15cqh, calc(var(--edge) + 62px));
+}
+.sh-index {
+  font: 500 0.87em/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+.sh-title {
+  font: 550 clamp(25px, 2.8cqw, 60px) / 1.3 var(--serif);
+  margin-top: 0.18em;
+  letter-spacing: -0.025em;
+}
+.sh-task {
+  left: var(--pad);
+  bottom: 19%;
+  width: 9.8em;
+}
+.sh-score {
+  font-size: 0.96em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 620;
+}
+.sh-meter {
+  height: 3px;
+  margin-top: 0.6em;
+  background: linear-gradient(to right, currentColor var(--sh-level), var(--rule) var(--sh-level));
+}
+.sh-foot {
+  bottom: max(var(--edge), env(safe-area-inset-bottom));
+}
+.sh-nav {
+  gap: 0.72em;
+}
+.sh-nav button {
+  width: 3.05em;
+  height: 3.05em;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+}
+.sh-help {
+  gap: 1em;
+}
+.sh-guide {
+  font-weight: 500;
+}
+.sh-help button {
+  min-width: 2em;
+}
+.sh-materials {
+  gap: 13px;
+}
+.sh-material {
+  margin-right: 0.25em;
+}
+.sh-materials button {
+  min-height: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 1px 1px #100f0e35;
+}
+.sh-materials [aria-pressed='true'] {
+  outline: 1.6px solid;
+  outline-offset: 4px;
+}
+.sh-materials button:nth-child(2) {
+  background: linear-gradient(121deg, #6d481c, #ecc078 32%, #fff6c1 47%, #b27732 80%, #f2d78d);
+}
+.sh-materials button:nth-child(3) {
+  background: repeating-linear-gradient(113deg, #4d2719, #7c4027 3px, #542c1b 5px, #a56641 8px);
+}
+.sh-materials button:nth-child(4) {
+  background: radial-gradient(circle at 30% 20%, #ecfff8, #84b9b6 50%, #215251);
+}
+.sh-editor {
+  width: min(390px, 90cqw);
+  color: var(--ink);
+  background: var(--base);
+  border-radius: 15px;
+  padding: 16px 24px 20px !important;
+}
+.sh-editor header {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.sh-editor h2 {
+  font: 630 1.5em/1.3 var(--serif);
+}
+.sh-editor header button {
+  width: 36px;
+}
+.sh-editor nav {
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.sh-editor nav button {
+  flex: 1;
+  border-bottom: 2px solid transparent;
+  opacity: 0.64;
+}
+.sh-editor [aria-pressed='true'] {
+  border-color: currentColor;
+  opacity: 1;
+}
+.sh-editor canvas,
+.sh-editor input {
+  display: block;
+  width: min(100%, 47cqh);
+  aspect-ratio: 1;
+  margin: 0 auto 14px;
+  border-radius: 4px;
+  border: 0;
+  background:
+    linear-gradient(#695b371a, #695b371a) 50%/1px 100% no-repeat,
+    linear-gradient(#695b371a, #695b371a) 50%/100% 1px no-repeat,
+    #fcfaf4;
+  color: #312822;
+}
+.sh-editor input {
+  text-align: center;
+  font: 600 min(34cqw, 20cqh, 156px) / 1 var(--serif);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.sh-editor canvas {
+  cursor: crosshair;
+  touch-action: none;
+}
+.sh-edit-tools {
+  gap: 14px;
+}
+.sh-edit-tools [data-control='apply'] {
+  margin-left: auto;
+}
+.sh-editor output {
+  display: block;
+  text-align: center;
+  font-size: 13px;
+}
+@container studio (max-width: 900px) {
+  .sh-guide {
+    max-width: 26cqw;
+    font-size: 0.87em;
+  }
+  .sh-materials {
+    gap: 10px;
+  }
+  .sh-materials button {
+    width: 25px;
+    height: 25px;
+  }
+  .sh-material {
+    display: none;
+  }
+}
+@container studio (aspect-ratio < .94) {
+  .sh-page {
+    --edge: 2.7cqh;
+    --pad: 5cqw;
+    font-size: 13px;
+  }
+  .sh-caption {
+    top: max(9cqh, 62px);
+    left: var(--pad);
+  }
+  .sh-title {
+    font-size: 23px;
+    margin: 0;
+  }
+  .sh-head nav {
+    gap: 8px;
+  }
+  .sh-logo {
+    font-size: 25px;
+  }
+  .sh-logo button {
+    margin: 0;
+  }
+  .sh-head [data-control='export'] {
+    padding: 0;
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+  }
+  .sh-head [data-control='export'] span {
+    display: none;
+  }
+  .sh-task {
+    bottom: calc(var(--edge) + 65px);
+    left: auto;
+    right: var(--pad);
+    text-align: right;
+    width: 92px;
+  }
+  .sh-guide {
+    position: absolute;
+    bottom: 58px;
+    max-width: 47cqw;
+    left: 0;
+    line-height: 1.6;
+  }
+  .sh-help {
+    gap: 7px;
+  }
+  .sh-nav {
+    gap: 6px;
+  }
+  .sh-nav button {
+    height: 35px;
+    width: 35px;
+    min-height: 35px;
+  }
+}
+@container studio (max-width: 365px) {
+  .sh-head [data-control='edit'] span {
+    display: none;
+  }
+  .sh-materials button {
+    width: 21px;
+    height: 21px;
+  }
+  .sh-logo {
+    font-size: 23px;
+  }
+}
+@container studio (max-height: 530px) and (orientation: landscape) {
+  .sh-page {
+    --edge: 9px;
+    --pad: 16px;
+    font-size: 12px;
+  }
+  .sh-logo {
+    font-size: 24px;
+  }
+  .sh-head [data-control='export'] {
+    min-height: 34px;
+  }
+  .sh-nav button {
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+  }
+  .sh-task {
+    bottom: 60px;
+    width: 84px;
+  }
+  .sh-caption {
+    top: 55px;
+  }
+  .sh-title {
+    font-size: 19px;
+  }
+  .sh-editor {
+    padding: 5px 16px 10px !important;
+  }
+  .sh-editor nav,
+  .sh-editor header {
+    margin-bottom: 1px;
+  }
+  .sh-editor canvas,
+  .sh-editor input {
+    width: 41cqh;
+    margin-bottom: 3px;
+  }
+  .sh-editor button {
+    min-height: 30px;
+  }
+}
