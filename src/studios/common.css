@@ -1,0 +1,110 @@
+@font-face {
+  font-family: 'Studio Serif';
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Studio Serif';
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-full-italic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Studio Sans';
+  src: url('@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Studio Mono';
+  src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+#shop .studio {
+  --serif: 'Studio Serif', 'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif;
+  --display: 'Studio Sans', var(--sans);
+  --mono: 'Studio Mono', ui-monospace, monospace;
+  container: studio / size;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.studio .demo-toggle {
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+#shop .studio .demo-toggle svg {
+  width: 21px;
+  height: 21px;
+}
+.studio .studio-notice {
+  position: absolute;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  z-index: 15;
+  border-radius: 50px;
+  padding: 12px 20px;
+  color: white;
+  background: #151615ec;
+  font: 500 14px/1.4 var(--sans);
+  width: max-content;
+  max-width: 92%;
+  text-align: center;
+  pointer-events: none;
+  animation: studio-show 0.18s ease-out;
+}
+.studio dialog {
+  border: none;
+  color: inherit;
+  padding: 0;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 32px);
+  overscroll-behavior: contain;
+}
+.studio dialog::backdrop {
+  background: #15141062;
+  backdrop-filter: blur(6px);
+}
+.studio dialog[open] {
+  animation: studio-show 0.22s ease-out;
+}
+.studio :is(button, input, textarea) {
+  touch-action: manipulation;
+}
+.studio textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.studio input[type='range'] {
+  cursor: pointer;
+  touch-action: none;
+}
+.studio input[type='range']:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.studio button > :is(svg, img, span) {
+  pointer-events: none;
+}
+.studio canvas {
+  display: block;
+}
+@keyframes studio-show {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #shop .studio *,
+  #shop .studio *::before,
+  #shop .studio *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

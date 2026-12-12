@@ -1,0 +1,214 @@
+#shop {
+  color: #101010;
+  background: #f7f6f5;
+}
+#shop > section {
+  height: 100%;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color-scheme: inherit;
+}
+#shop button:focus-visible,
+#shop input:focus-visible,
+#shop select:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+#shop button:not(:disabled) {
+  transition:
+    opacity 0.16s,
+    background-color 0.18s,
+    transform 0.18s;
+}
+#shop button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+#shop button svg {
+  width: 1.25em;
+  height: 1.25em;
+  flex-shrink: 0;
+}
+#shop button:not(:disabled):hover {
+  opacity: 0.78;
+}
+.bay-brand,
+.fruit-brand {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 1.2cqw, 24px);
+}
+#shop :is(.bay-brand, .fruit-brand) .demo-toggle {
+  width: clamp(30px, 2.6cqw, 46px);
+  height: min(38px, 100%);
+  font-size: clamp(14px, 1.05cqw, 22px);
+}
+.shop-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: #12121f50;
+  display: flex;
+  justify-content: flex-end;
+}
+.shop-sheet {
+  height: 100%;
+  width: min(100%, 435px);
+  display: flex;
+  flex-direction: column;
+  background: var(--paper, #fff);
+  box-shadow: -12px 0 45px #19163524;
+  color: inherit;
+  padding-inline: clamp(16px, 3vw, 28px);
+  font: 500 15px/1.5 var(--sans);
+  animation: shop-reveal 0.25s ease-out;
+}
+.shop-sheet header,
+.shop-tally {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.shop-sheet header,
+.shop-sheet footer {
+  padding-block: 18px;
+  flex: none;
+  border-color: color-mix(in srgb, currentColor 22%, transparent);
+  border-style: solid;
+  border-width: 0 0 1px;
+}
+.shop-sheet footer {
+  border-width: 1px 0 0;
+}
+.shop-tally {
+  margin: 10px 0;
+  font-size: 16px;
+}
+.shop-sheet footer .shop-tally:first-child {
+  margin-top: 0;
+}
+.shop-sheet .demo-toggle {
+  flex: none;
+  width: 32px;
+  height: 36px;
+}
+.shop-sheet h2 {
+  margin: 0 auto 0 0;
+  letter-spacing: -0.04em;
+  font-size: 26px;
+  font-weight: 700;
+}
+.shop-sheet h3 {
+  font-size: 17px;
+  margin: 1.1em 0 0.55em;
+}
+.shop-sheet p {
+  margin-bottom: 1em;
+  line-height: 1.65;
+}
+.shop-sheet .small {
+  font-size: 13px;
+  opacity: 0.76;
+}
+.shop-sheet .sheet-close {
+  height: 36px;
+  width: 36px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  flex: none;
+}
+.sheet-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px 3px;
+  flex: 1;
+  min-height: 0;
+  scrollbar-width: thin;
+}
+.shop-solid {
+  width: 100%;
+  min-height: 48px;
+  background: var(--tone, #101010);
+  color: white;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.shop-under {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding-block: 6px;
+  font-size: 14px;
+}
+.shop-option {
+  padding: 11px 2px;
+  border-bottom: 1px solid #15203938;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+}
+.shop-option > span {
+  flex: 1;
+}
+.shop-option small {
+  display: block;
+  margin-top: 2px;
+}
+.shop-option img {
+  object-fit: contain;
+  width: 45px;
+  height: 64px;
+}
+.shop-option .swatch {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+#shop .shop-page {
+  height: 100%;
+}
+@keyframes shop-reveal {
+  from {
+    transform: translateX(72px);
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-sheet {
+    animation: none;
+  }
+}
+@media (max-height: 540px) {
+  #shop .shop-sheet header,
+  #shop .shop-sheet footer {
+    padding-block: 6px;
+  }
+  #shop .shop-sheet .shop-solid {
+    min-height: 36px;
+  }
+  #shop .shop-sheet h2 {
+    font-size: 18px;
+  }
+}
+
+[data-theme='dark'] #shop {
+  color: #f5f3ed;
+  background: #181819;
+}
+[data-theme='dark'] .shop-option {
+  border-color: #ffffff35;
+}
+[data-theme='dark'] .shop-solid {
+  color: var(--paper);
+}

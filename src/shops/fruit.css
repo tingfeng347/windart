@@ -1,0 +1,673 @@
+.fruit {
+  container: boxes/size;
+  --tone: #241078;
+  --paper: #fff9eb;
+  color: var(--tone);
+  background: var(--fruit);
+  transition: background-color 0.32s;
+  font-weight: 650;
+}
+.fruit .shop-page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  --fu: min(1cqw, 1.64cqh);
+  font-size: max(13px, min(1.2cqw, 2.3cqh));
+  letter-spacing: -0.025em;
+}
+.fruit .shop-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: url('/shops/fruit/grain.webp') repeat;
+  opacity: 0.043;
+  mix-blend-mode: multiply;
+}
+.fruit-nav {
+  position: absolute;
+  inset: 2.8% 4.5% auto 5%;
+  height: 6.5%;
+  min-height: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 2;
+}
+.fruit-brand {
+  height: 100%;
+}
+.fruit-logo img {
+  width: calc(13 * var(--fu));
+  min-width: 78px;
+  display: block;
+}
+.fruit-nav nav {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: 3.4cqw;
+}
+.fruit-nav nav button {
+  position: relative;
+  white-space: nowrap;
+  height: 40px;
+}
+.fruit-nav nav button:first-child:after {
+  content: '';
+  position: absolute;
+  top: calc(50% + 0.86em);
+  left: 0;
+  width: 100%;
+  height: 0.42em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='6'%3E%3Cpath stroke='%23241078' fill='none' stroke-width='1.8' d='M0 3 Q3.25 -1 6.5 3 T13 3'/%3E%3C/svg%3E")
+    repeat-x;
+  background-size: auto 100%;
+}
+.fruit .fruit-box,
+.fruit .fruit-buy {
+  height: clamp(38px, 6.4cqh, 82px);
+  padding: 0 1.18cqw;
+  background: var(--tone);
+  color: white;
+  border-radius: 50px;
+  white-space: nowrap;
+  gap: 0.65em;
+}
+.fruit-box strong {
+  border-radius: 50%;
+  background: var(--fruit);
+  color: var(--tone);
+  width: 1.7em;
+  height: 1.7em;
+  display: grid;
+  place-items: center;
+  font-size: 0.95em;
+}
+.fruit-menu {
+  display: none;
+}
+.fruit-stage {
+  position: absolute;
+  inset: 9.7% 5.85% 17.1%;
+  display: flex;
+  align-items: center;
+}
+.fruit-photo {
+  position: absolute;
+  right: 0;
+  height: 100%;
+  width: 54.7%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: pan-y;
+}
+.fruit-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transform: scale(1.28);
+}
+.fruit-story {
+  position: relative;
+  width: 45.7%;
+  padding-left: 1.4%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.fruit-count {
+  display: flex;
+  align-items: center;
+  text-transform: uppercase;
+  font-size: max(11px, calc(var(--fu) * 1.05));
+  letter-spacing: 0.14em;
+  gap: 1em;
+  font-weight: 850;
+}
+.fruit-count b {
+  font-size: 1.85em;
+}
+.fruit-count i {
+  height: 1.5px;
+  width: 3cqw;
+  background: currentColor;
+}
+.fruit-print {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin: 1.3cqh 0;
+}
+.fruit-name {
+  width: calc(38.5 * var(--fu));
+  height: calc(22 * var(--fu));
+  object-fit: contain;
+  object-position: left center;
+  display: block;
+}
+.fruit-line {
+  display: none;
+}
+.fruit-cn {
+  display: block;
+  white-space: nowrap;
+  font:
+    950 calc(9.8 * var(--fu))/1.32 'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  letter-spacing: -0.07em;
+  transform: rotate(-3deg) scaleY(1.24);
+  -webkit-text-stroke: 0.03em;
+  margin: calc(2.4 * var(--fu)) 0;
+}
+.fruit-stamp {
+  position: absolute;
+  right: -4%;
+  bottom: 3%;
+  width: calc(9.5 * var(--fu));
+  rotate: 9deg;
+}
+span.fruit-stamp {
+  background: #ff80ac;
+  font-size: calc(1.7 * var(--fu));
+  line-height: 1.1;
+  letter-spacing: 0.09em;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  aspect-ratio: 1;
+  right: -40%;
+  clip-path: polygon(
+    50% 0,
+    57% 8%,
+    67% 2%,
+    72% 14%,
+    83% 10%,
+    84% 21%,
+    96% 23%,
+    91% 35%,
+    100% 43%,
+    94% 51%,
+    100% 60%,
+    90% 67%,
+    94% 78%,
+    82% 80%,
+    79% 92%,
+    68% 89%,
+    62% 99%,
+    52% 93%,
+    43% 100%,
+    36% 91%,
+    25% 95%,
+    21% 83%,
+    10% 84%,
+    12% 73%,
+    1% 68%,
+    8% 58%,
+    0 50%,
+    7% 43%,
+    0 31%,
+    12% 27%,
+    11% 15%,
+    24% 16%,
+    26% 4%,
+    39% 11%
+  );
+}
+.fruit-story p {
+  font-size: clamp(13px, calc(1.335 * var(--fu)), 30px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.44;
+  width: min(100%, 34cqw);
+  min-height: 2.9em;
+}
+.fruit-info {
+  font-weight: 700;
+  border-bottom: 1px solid;
+  min-height: 32px;
+  font-size: 0.92em;
+  margin: 1.7cqh 0 3.15cqh;
+}
+.fruit-info span {
+  font-size: 1.25em;
+}
+.fruit-order,
+.fruit-qty {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+}
+.fruit-qty,
+.fruit .fruit-buy {
+  height: clamp(42px, 7cqh, 84px);
+}
+.fruit-qty {
+  border: 2px solid;
+  border-radius: 50px;
+  gap: 0;
+  padding: 0 0.35em;
+}
+.fruit-qty button {
+  min-width: 2.2em;
+  min-height: 100%;
+  font-size: 1.16em;
+}
+.fruit-qty strong {
+  min-width: 1.45em;
+  text-align: center;
+}
+.fruit .fruit-buy {
+  gap: 2.5em;
+  padding: 0 2.22em;
+}
+.fruit-buy b {
+  font-weight: 550;
+}
+.fruit-picker {
+  position: absolute;
+  bottom: 3.1%;
+  width: 100%;
+  height: 13.1%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.2cqw;
+  z-index: 1;
+}
+.fruit-picker .fruit-turn {
+  border: 1.6px solid;
+  border-radius: 50%;
+  width: clamp(36px, 3.76cqw, 82px);
+  aspect-ratio: 1;
+  margin: 0 1.8cqw;
+}
+#shop .fruit-turn svg {
+  width: 61%;
+  height: 61%;
+}
+.fruit-turn:last-child svg {
+  transform: rotate(180deg);
+}
+.fruit-foil {
+  position: relative;
+  height: 91%;
+  width: calc(4.3 * var(--fu));
+  min-width: 36px;
+  flex-shrink: 0;
+  transition: rotate 0.25s;
+}
+.fruit-foil img {
+  max-width: 100%;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 4px #38214733);
+}
+.fruit-foil:nth-child(2n + 1) {
+  rotate: 4deg;
+}
+.fruit-foil:nth-child(2n) {
+  rotate: -5deg;
+}
+.fruit-foil.active {
+  transform: translateY(-7%) scale(1.08);
+  rotate: -8deg;
+}
+.fruit-foil:not(.active):hover {
+  transform: translateY(-6%);
+}
+.fruit-foil.active:after {
+  content: '';
+  position: absolute;
+  top: 106%;
+  left: 19%;
+  width: 62%;
+  height: 5px;
+  border-top: 3px solid currentColor;
+  border-radius: 100%;
+}
+.fruit .shop-solid {
+  border-radius: 50px;
+}
+.fruit-inside {
+  margin: 18px auto 28px;
+  display: block;
+  width: 60%;
+}
+.fruit-sizes {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+}
+.fruit-sizes button {
+  flex: 1;
+  border: 1px solid;
+  border-radius: 26px;
+  min-height: 38px;
+  font-size: 0.9em;
+}
+.fruit-sizes button.active {
+  background: var(--tone);
+  color: white;
+}
+.fruit-slots {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 9px 6px;
+  margin: 20px 0 10px;
+}
+.fruit-slot {
+  position: relative;
+}
+.fruit-slot button:first-child {
+  border: 1px dashed #24107888;
+  width: 100%;
+  height: 84px;
+  border-radius: 7px;
+}
+.fruit-slot img {
+  height: 89%;
+  width: 94%;
+  object-fit: contain;
+}
+.fruit-slot .remove-slot {
+  position: absolute;
+  right: -4px;
+  top: -7px;
+  color: white;
+  background: var(--tone);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  line-height: 1;
+}
+#fruit-note {
+  display: block;
+  width: 100%;
+  font: inherit;
+  padding: 10px;
+  border: 1px solid;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  resize: vertical;
+  color: inherit;
+  background: #fffdfb;
+}
+.fruit-summary {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  background: var(--fruit);
+  padding: 20px;
+  margin: 12px 0;
+}
+.fruit-summary img {
+  height: 80px;
+  width: 100%;
+  object-fit: contain;
+}
+.fruit blockquote {
+  margin: 12px 0;
+  padding: 16px;
+  background: white;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@container boxes (max-width:740px) or (aspect-ratio < 1.05) {
+  .fruit-nav {
+    inset: 1.8% 4% auto;
+    min-height: 36px;
+    gap: 10px;
+  }
+  .fruit-nav nav {
+    display: none;
+  }
+  .fruit-menu {
+    display: block;
+    font-size: 22px;
+    padding: 4px 0 4px 4px;
+  }
+  .fruit-box {
+    margin-left: auto;
+  }
+  .fruit .fruit-box {
+    height: 37px;
+    padding-inline: 13px;
+  }
+  .fruit-stage {
+    inset: 10% 3% 17%;
+  }
+  .fruit .fruit-buy {
+    gap: 1em;
+    padding-inline: 1em;
+  }
+  .fruit-qty button {
+    min-width: 1.9em;
+  }
+  .fruit-qty strong {
+    min-width: 1em;
+  }
+  .fruit-foil {
+    width: 6cqw;
+  }
+  .fruit-info {
+    margin: 0 0 3px;
+  }
+}
+@container boxes (aspect-ratio < 1.05) {
+  .fruit-stage {
+    inset: 10% 4% 16%;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .fruit-nav {
+    top: 2%;
+  }
+  .fruit-photo {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 3cqh 0 1cqh;
+  }
+  .fruit-story {
+    width: 100%;
+    align-items: center;
+    padding: 0;
+  }
+  .fruit-photo img {
+    transform: scale(1.18);
+  }
+  .fruit-name {
+    display: none;
+  }
+  .fruit-line {
+    display: block;
+    height: clamp(34px, 7.5cqh, 72px);
+    width: 67cqw;
+    object-fit: contain;
+  }
+  .fruit-cn {
+    font-size: min(11.2cqw, 7.6cqh);
+    margin: 0;
+    line-height: 1.33;
+    transform: rotate(-3deg) scaleY(1.04);
+  }
+  .fruit-stamp {
+    right: -19%;
+    bottom: 4%;
+    width: min(14cqw, 9cqh);
+  }
+  span.fruit-stamp {
+    font-size: min(3.1cqw, 2.25cqh);
+    right: -47%;
+  }
+  .fruit-count {
+    position: absolute;
+    bottom: 100%;
+    left: 1%;
+    display: none;
+  }
+  .fruit-print {
+    margin: 0 0 1.1cqh;
+  }
+  .fruit-story p {
+    width: 94%;
+    max-width: 460px;
+    text-align: center;
+    font-size: clamp(12px, 2cqh, 16px);
+    min-height: 0;
+    line-height: 1.36;
+  }
+  .fruit-order {
+    width: min(92%, 345px);
+    justify-content: center;
+    gap: 9px;
+  }
+  .fruit .fruit-buy {
+    gap: 1.9em;
+    padding-inline: 1em;
+    flex: 1;
+  }
+  .fruit-qty,
+  .fruit .fruit-buy {
+    height: clamp(38px, 6.2cqh, 54px);
+  }
+  .fruit-qty button {
+    min-width: 2.1em;
+  }
+  .fruit-picker {
+    height: 10.5%;
+    gap: 2.1cqw;
+    bottom: 3%;
+  }
+  .fruit-foil {
+    min-width: 0;
+    width: 9cqw;
+  }
+  .fruit-picker .fruit-turn {
+    margin: 0 1.7cqw;
+  }
+}
+@container boxes (420px < height <= 578px) and (aspect-ratio >= 1.05) {
+  .fruit-count {
+    display: none;
+  }
+  .fruit-stage {
+    top: 13%;
+  }
+  .fruit-info {
+    margin: 0.5cqh 0 1.5cqh;
+  }
+  .fruit-name {
+    width: min(38cqw, 60cqh);
+    height: min(21.7cqw, 34cqh);
+  }
+}
+@container boxes (max-height:420px) and (aspect-ratio >= 1.05) {
+  .fruit-nav {
+    top: 2%;
+    min-height: 30px;
+  }
+  .fruit-nav .fruit-logo img {
+    min-width: 62px;
+  }
+  .fruit-nav .fruit-box {
+    height: 29px;
+  }
+  .fruit-stage {
+    inset: 15% 4% 17%;
+  }
+  .fruit-story {
+    width: 49%;
+    padding-left: 0;
+  }
+  .fruit-story p {
+    font-size: 11px;
+    line-height: 1.25;
+    width: 100%;
+  }
+  .fruit-count {
+    display: none;
+  }
+  .fruit-cn {
+    margin: 1cqh 0;
+  }
+  .fruit-name {
+    height: min(31cqh, 22cqw);
+    width: min(54cqh, 38cqw);
+  }
+  .fruit-info {
+    margin: 0.5cqh 0 1.5cqh;
+    min-height: 22px;
+    font-size: 11px;
+  }
+  .fruit-qty,
+  .fruit .fruit-buy {
+    height: 32px;
+    font-size: 11px;
+  }
+  .fruit-picker .fruit-turn {
+    width: 27px;
+  }
+  .fruit-stamp {
+    width: min(13cqh, 10cqw);
+  }
+  .fruit-photo {
+    width: 48%;
+  }
+  .fruit-photo img {
+    transform: scale(1.27);
+  }
+}
+
+/* Each flavour lights the counter. Leave the food and wrapper art intact. */
+[data-theme='dark'] .fruit {
+  --paper: #21164b;
+  --tone: var(--fruit);
+  color: #fff9e9;
+  background:
+    radial-gradient(
+      ellipse 53% 67% at 72% 51%,
+      color-mix(in srgb, var(--fruit) 26%, transparent),
+      transparent
+    ),
+    color-mix(in srgb, var(--fruit) 4%, #1b1041);
+}
+[data-theme='dark'] .fruit .shop-page::before {
+  mix-blend-mode: screen;
+  opacity: 0.07;
+}
+[data-theme='dark'] .fruit :is(.fruit-logo img, .fruit-name, .fruit-line, .fruit-inside),
+[data-theme='dark'] .fruit-nav nav button:first-child::after {
+  filter: brightness(0) invert(1);
+}
+[data-theme='dark']
+  .fruit
+  :is(.fruit-box, .fruit-buy, .fruit-sizes button.active, .remove-slot, .fruit-stamp, .fruit-summary) {
+  color: #241078;
+}
+[data-theme='dark'] .fruit-box strong {
+  background: #241078;
+  color: var(--fruit);
+}
+[data-theme='dark'] .fruit :is(.fruit-count, .fruit-foil.active) {
+  color: var(--fruit);
+}
+[data-theme='dark'] .fruit-slot button:first-child {
+  border-color: #f4ebff99;
+}
+[data-theme='dark'] .fruit :is(blockquote, #fruit-note) {
+  background: #130c2e;
+}

@@ -1,0 +1,167 @@
+/* One preference for the shell. Each studio defines its own paper and ink. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  background: #ecf5ff;
+  color: #151518;
+}
+:root[data-theme='light'] :is(button, a):focus-visible {
+  outline-color: #1462c6;
+}
+#demo-menu .theme-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 3px;
+  margin: 2px 3px 10px;
+  border-radius: 13px;
+  background: #09090a;
+  color: #bfbfc6;
+}
+#demo-menu .theme-picker button {
+  padding-inline: 4px;
+  font-size: 0.94em;
+  min-height: 37px;
+  gap: 0.52em;
+  white-space: nowrap;
+}
+#demo-menu .theme-picker [aria-pressed='true'] {
+  color: #fff;
+  background: #363639;
+  box-shadow: 0 1px 5px #0002;
+}
+:root[data-theme='light'] #demo-menu {
+  color: #202025;
+  background: #fefefd;
+  border-color: #dbdbdc;
+}
+[data-theme='light'] #demo-menu .theme-picker {
+  color: #55555b;
+  background: #eeeef1;
+}
+[data-theme='light'] #demo-menu button:hover {
+  background-color: #1717260b;
+}
+[data-theme='light'] #demo-menu .theme-picker [aria-pressed='true'] {
+  color: #16161a;
+  background: white;
+}
+[data-theme='light'] #demo-menu [aria-current] {
+  background: #e9e9ee;
+}
+[data-theme='light'] #demo-menu .tabs [data-tab] i {
+  color: #2a56a3;
+}
+[data-theme='light'] #demo-menu .tabs [data-tab='1'] i {
+  color: #514941;
+}
+[data-theme='light'] #demo-menu .tabs [data-tab='2'] i {
+  color: #6627aa;
+}
+[data-theme='light'] #demo-menu .tabs [data-tab='3'] i {
+  color: #b0372e;
+}
+[data-theme='light'] #demo-menu .tabs [data-tab='4'] i {
+  color: #a9440e;
+}
+[data-theme='light'] #demo-menu .tabs [data-tab='5'] i {
+  color: #166b85;
+}
+[data-theme='light'] #demo-menu .tabs [data-tab='6'] i {
+  color: #633aac;
+}
+[data-theme='light'] #demo-menu .tabs [data-tab='7'] i {
+  color: #8d4817;
+}
+[data-theme='light'] #demo-menu .tabs [data-tab='8'] i {
+  color: #066450;
+}
+[data-theme='light'] #demo-menu .tabs [data-tab='9'] i {
+  color: #ac256e;
+}
+[data-theme='light'] #demo-menu a {
+  color: #51515a;
+}
+[data-theme='light'] #demo-menu [data-action='gallery'] {
+  color: #8e5100;
+}
+[data-theme='light'] #demo-menu :is(#actions, footer) {
+  border-color: #dbdbde;
+}
+@media (max-height: 645px) {
+  #demo-menu :is(.tabs, #actions) button {
+    min-height: 39px;
+  }
+  #demo-menu .theme-picker {
+    margin-bottom: 6px;
+  }
+  #demo-menu :is(#actions, footer) {
+    margin-top: 5px;
+    padding-top: 5px;
+  }
+}
+@media (max-width: 384px) {
+  #demo-menu #actions {
+    font-size: 12px;
+  }
+}
+@media (max-height: 440px) and (min-width: 480px) {
+  #demo-menu {
+    padding: 6px 9px;
+    width: min(610px, 100% - 18px);
+    max-height: calc(100% - 12px);
+    border-radius: 16px;
+  }
+  #demo-menu .tabs {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2px;
+  }
+  #demo-menu .tabs button {
+    grid-column: span 4;
+    padding-inline: 6px;
+    gap: 6px;
+    font-size: clamp(12px, 2.25vw, 13px);
+    text-align: left;
+  }
+  #demo-menu .tabs button:nth-child(n + 7) {
+    grid-column: span 3;
+  }
+  #demo-menu .tabs button[aria-current]::after {
+    display: none;
+  }
+  #demo-menu #actions {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  #demo-menu #actions button {
+    padding-inline: 6px;
+  }
+  #demo-menu .theme-picker {
+    margin-block: 0 4px;
+  }
+  #demo-menu :is(.tabs, #actions, header, footer, .theme-picker) button {
+    min-height: 34px;
+  }
+}
+[data-theme='dark'] #shop [aria-busy='true'] {
+  background: #17171a;
+}
+[data-theme='dark'] #phone-link {
+  background: #202021;
+  color: #f4f3ef;
+}
+[data-theme='dark'] #phone-link .phone-url input {
+  background: #141417;
+  color: #f4f3ef;
+  border-color: #6a696b;
+}
+[data-theme='dark'] #phone-link .phone-url button {
+  background: #f4f3ef;
+  color: #141417;
+}
+[data-theme='dark'] #phone-link output:not(:empty) {
+  color: #bde9cc;
+}
+[data-theme='dark'] #phone-link button:focus-visible {
+  outline-color: #81ddff;
+}

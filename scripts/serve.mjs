@@ -1,0 +1,181 @@
+import { randomBytes } from 'node:crypto'
+import { createReadStream } from 'node:fs'
+import { realpath, stat } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { networkInterfaces } from 'node:os'
+import { extname, join, resolve, sep } from 'node:path'
+import { pipeline } from 'node:stream/promises'
+import { fileURLToPath } from 'node:url'
+
+const dist = fileURLToPath(new URL('../dist/', import.meta.url))
+const maxBytes = 128 * 1024
+const maxItems = 64
+const lifespan = 5 * 60 * 1000
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.bin': 'application/octet-stream',
+}
+
+function lanAddress() {
+  const entries = Object.entries(networkInterfaces()).flatMap(([name, addresses]) =>
+    addresses
+      .filter(
+        (info) =>
+          info.family === 'IPv4' &&
+          !info.internal &&
+          /^(?:192\.168\.|10\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(info.address),
+      )
+      .map((info) => ({ name, address: info.address })),
+  )
+  // Prefer physical Ethernet / Wi-Fi over VPNs and virtual adapters.
+  return (entries.find((item) => /^(en|eth|wl|wi-fi)/i.test(item.name)) ?? entries[0])?.address
+}
+
+function json(res, status, payload) {
+  res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+  res.end(JSON.stringify(payload))
+}
+
+function sameOrigin(req) {
+  const { host, origin, 'sec-fetch-site': site } = req.headers
+  if (site && site !== 'same-origin' && site !== 'none') return false
+  const { localAddress, localPort } = req.socket
+  const port = localPort === 80 ? '' : ':' + localPort
+  const validHost = ['localhost', '127.0.0.1', '[::1]', localAddress].some((name) => host === name + port)
+  if (!validHost) return false
+  // Browsers omit Origin on most same-origin GETs but send it on JSON POSTs.
+  return (!origin && req.method === 'GET') || origin === 'http://' + host
+}
+
+async function readSave(req) {
+  if (Number(req.headers['content-length']) > maxBytes) return
+  const chunks = []
+  let bytes = 0
+  for await (const part of req.iterator({ destroyOnReturn: false })) {
+    bytes += part.length
+    if (bytes > maxBytes) return
+    chunks.push(part)
+  }
+  const raw = Buffer.concat(chunks, bytes)
+  try {
+    const save = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw))
+    if (save && typeof save === 'object' && !Array.isArray(save)) return raw
+  } catch {
+    /* invalid JSON */
+  }
+  return null
+}
+
+async function sendFile(req, res, root, pathname) {
+  if (!['GET', 'HEAD'].includes(req.method)) return json(res, 405, { error: 'method' })
+  if (pathname === '/') pathname = '/index.html'
+  const type = types[extname(pathname)]
+  if (
+    !type ||
+    pathname.includes('\\') ||
+    pathname.includes('\0') ||
+    pathname.split('/').some((segment) => segment.startsWith('.'))
+  ) {
+    return json(res, 404, { error: 'not_found' })
+  }
+  // Verify the resolved destination too, including any intermediate symlinks.
+  const file = await realpath(join(root, pathname))
+  if (!file.startsWith(root + sep)) return json(res, 404, { error: 'not_found' })
+  const info = await stat(file)
+  if (!info.isFile()) return json(res, 404, { error: 'not_found' })
+  res.writeHead(200, { 'Content-Type': type, 'Content-Length': info.size, 'Cache-Control': 'no-cache' })
+  if (req.method === 'HEAD') return res.end()
+  await pipeline(createReadStream(file), res)
+}
+
+export async function createArcadeServer({ directory = dist, address = lanAddress, now = Date.now } = {}) {
+  const root = await realpath(directory)
+  const saves = new Map()
+  function prune() {
+    const time = now()
+    for (const [id, item] of saves) if (item.expiry <= time) saves.delete(id)
+  }
+  function lanOrigin(req) {
+    const local = req.socket.localAddress
+    const ip = local.startsWith('127.') || local.includes(':') ? address() : local
+    return ip ? `http://${ip}:${req.socket.localPort}` : null
+  }
+  async function handoff(req, res, path) {
+    if (!sameOrigin(req)) return json(res, 403, { error: 'origin' })
+    if (path === '/api/lan' && req.method === 'GET') {
+      // The QR code and its private letter fragment stay entirely in the browser.
+      const origin = lanOrigin(req)
+      return origin ? json(res, 200, { origin }) : json(res, 503, { error: 'no_lan' })
+    }
+    if (path === '/api/handoff' && req.method === 'POST') {
+      if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+        return json(res, 415, { error: 'content_type' })
+      }
+      const raw = await readSave(req)
+      if (raw === undefined) {
+        res.setHeader('Connection', 'close')
+        return json(res, 413, { error: 'too_large' })
+      }
+      if (!raw) return json(res, 400, { error: 'invalid_save' })
+      // A phone may already be using a different local interface. Keep that route.
+      const origin = lanOrigin(req)
+      if (!origin) return json(res, 503, { error: 'no_lan' })
+      prune()
+      if (saves.size >= maxItems) return json(res, 429, { error: 'full' })
+      const id = randomBytes(24).toString('base64url')
+      saves.set(id, { raw, expiry: now() + lifespan })
+      return json(res, 201, { url: `${origin}/#join=${id}` })
+    }
+    const match = /^\/api\/handoff\/([A-Za-z0-9_-]{32})$/.exec(path)
+    if (match && req.method === 'GET') {
+      const item = saves.get(match[1])
+      saves.delete(match[1])
+      if (item && item.expiry > now()) {
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+        return res.end(item.raw)
+      }
+    }
+    return json(res, 404, { error: 'not_found' })
+  }
+
+  const server = createServer({ requestTimeout: 15000 }, async (req, res) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('Referrer-Policy', 'no-referrer')
+    try {
+      const pathname = decodeURIComponent(req.url.split('?')[0])
+      if (pathname.startsWith('/api/')) await handoff(req, res, pathname)
+      else await sendFile(req, res, root, pathname)
+    } catch (error) {
+      if (res.headersSent) return res.destroy()
+      if (error instanceof URIError) return json(res, 400, { error: 'bad_url' })
+      if (['ENOENT', 'EISDIR', 'ENOTDIR', 'EACCES', 'ELOOP'].includes(error.code)) {
+        return json(res, 404, { error: 'not_found' })
+      }
+      json(res, 500, { error: 'server_error' })
+    }
+  })
+  const timer = setInterval(prune, 30_000).unref()
+  server.on('close', () => {
+    clearInterval(timer)
+    saves.clear()
+  })
+  return server
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const port = Number(process.env.PORT ?? 4173)
+  const server = await createArcadeServer()
+  server.listen(port, '0.0.0.0', () => {
+    const lan = lanAddress()
+    const active = server.address().port
+    console.log(`Pocket Arcade  http://localhost:${active}/`)
+    if (lan) console.log(`LAN            http://${lan}:${active}/`)
+  })
+}

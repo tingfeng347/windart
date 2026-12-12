@@ -1,0 +1,120 @@
+import { icon } from './icons.js'
+import { translate } from './i18n.js'
+import { phoneLink } from './phone-link.js'
+import { isDark } from './theme.js'
+import './gallery.css'
+
+// Screenshots are captured from clean sessions. No live rendering or access to
+// the user's saved designs is needed to show the entire collection.
+const collection = [
+  ['pollen', '让两种花粉长出一朵新花', 'Cross two flowers and keep the seed'],
+  ['groove', '把鼓点写在黑胶唱片上', 'Draw a beat on a vinyl record'],
+  ['post', '画一条山脊，寄一张有声音的明信片', 'Sketch a skyline and send a musical postcard'],
+  ['gravity', '拖动星核，倒转十秒星光', 'Bend starlight and wind back ten seconds'],
+  ['kiln', '拉坯、上釉，带走一个三维模型', 'Shape and glaze a vessel, then export its mesh'],
+  ['metro', '铺轨开车，让小岛九站互通', 'Link nine stations across a harbour town'],
+  ['press', '从一张折纸里读出两句话', 'Hide two messages in one folded print'],
+  ['arcade', '组装掌机，挑一款游戏开玩', 'Build a handheld and play twelve games'],
+  ['bay', '定制货架的尺寸、饰面和陈列', 'Design a shelving system down to the finish'],
+  ['fruup', '挑选口味，装一盒冰棒', 'Mix flavours and pack a box of ice pops'],
+]
+const categories = [
+  ['all', '全部', 'All', collection.map(([id]) => id)],
+  ['new', '新作', 'New', collection.slice(0, 7).map(([id]) => id)],
+  ['create', '创作', 'Create', ['pollen', 'groove', 'post', 'kiln', 'press']],
+  ['play', '游玩', 'Play', ['gravity', 'metro', 'arcade']],
+  ['shop', '商店', 'Shops', ['bay', 'fruup']],
+]
+export function createGallery(dialog, openDemo, toggleLanguage) {
+  const requested = new URLSearchParams(location.search).get('gallery')
+  let filter = categories.some(([id]) => id === requested) ? requested : 'all'
+  let language
+  const preview = (id) => './previews/' + id + '.' + language + (isDark() ? '.dark.webp' : '.webp')
+  const project = () => categories.find((c) => c[0] === filter)[3]
+  const render = (lang) => {
+    language = lang
+    const t = (zh, en) => (lang === 'zh' ? zh : en)
+    const tr = (key) => translate(lang, key)
+    const idx = lang === 'zh' ? 1 : 2
+    const mode = dialog.querySelector(':focus')?.dataset.show
+    const label = t('随机打开', 'Surprise me')
+    dialog.innerHTML = `
+     <div class="showcase">
+      <header>
+        <div class="showcase-title">
+         <svg aria-hidden="true" viewBox="0 0 60 45"><path fill="#ff7445" d="M0 43 12 2h13L13 43Z"/><path fill="#f5ce52" d="M17 43 29 2h13L30 43Z"/><path fill="#89ddbc" d="M34 43 46 2h13L47 43Z"/></svg>
+         <h1 id="gallery-title" tabindex="-1">${t('互动作品集', 'Playground')}</h1>
+        </div>
+        <div class="showcase-tools">
+         <button data-show="random" aria-label="${label}" title="${label}">${icon('random')}<span>${label}</span></button>
+         <button data-show="qr" aria-label="${t('手机扫码', 'Scan on phone')}" title="${t('手机扫码', 'Scan on phone')}">${icon('qr')}</button>
+         <button data-action="toggleTheme"></button>
+         <button data-show="language" aria-label="${tr('language')}">${icon('globe')}${t('EN', '中文')}</button>
+         <button data-show="close" aria-label="${tr('close')}">${icon('close')}</button>
+        </div>
+      </header>
+      <nav aria-label="${t('筛选作品', 'Filter projects')}">${categories.map((c) => `<button data-mode="${c[0]}" aria-pressed="${c[0] === filter}">${c[idx]}<small>${c[3].length}</small></button>`).join('')}</nav>
+      <div class="showcase-grid" data-filter="${filter}">
+       ${collection
+         .map((entry, i) => {
+           const id = entry[0]
+           const name = id === 'arcade' ? 'Pocket Arcade' : tr(id === 'fruup' ? 'ice' : id)
+           return `<a href="?demo=${id}&amp;lang=${language}" data-project="${id}" ${project().includes(id) ? '' : 'hidden'}>
+          <div class="showcase-photo"><img src="${preview(id)}" alt="" width="1100" height="690" decoding="async" loading="${i < 3 ? 'eager' : 'lazy'}"></div>
+          <div class="showcase-label"><span>${String(i + 1).padStart(2, '0')}</span><h2>${name}</h2>${icon('arrow')}</div>
+          <p>${entry[idx]}</p></a>`
+         })
+         .join('')}
+      </div>
+     </div>`
+    if (mode) dialog.querySelector('[data-show="' + mode + '"]')?.focus({ preventScroll: true })
+  }
+  function select(slug) {
+    dialog.close()
+    openDemo(slug)
+  }
+  dialog.addEventListener('click', (e) => {
+    const item = e.target.closest('[data-mode],[data-show],[data-project]')
+    if (!item || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+    const { show, mode, project: id } = item.dataset
+    if (id) {
+      e.preventDefault()
+      select(id)
+    } else if (mode) {
+      filter = mode
+      dialog.querySelector('.showcase-grid').dataset.filter = mode
+      for (const el of dialog.querySelectorAll('[data-mode]'))
+        el.setAttribute('aria-pressed', String(el === item))
+      for (const el of dialog.querySelectorAll('[data-project]'))
+        el.hidden = !project().includes(el.dataset.project)
+      dialog.scrollTop = 0
+    } else if (show === 'qr') {
+      const url = new URL(location.href)
+      url.hash = ''
+      url.search = ''
+      url.searchParams.set('gallery', filter)
+      url.searchParams.set('lang', language)
+      phoneLink(language, url)
+    } else if (show === 'random') {
+      const choices = project()
+      select(choices[Math.floor(Math.random() * choices.length)])
+    } else if (show === 'close') dialog.close()
+    else if (show === 'language') toggleLanguage()
+  })
+  return {
+    show(lang) {
+      render(lang)
+      dialog.showModal()
+      dialog.querySelector('h1').focus({ preventScroll: true })
+      dialog.scrollTop = 0
+    },
+    setLanguage(lang) {
+      if (dialog.open) render(lang)
+    },
+    setTheme() {
+      if (!dialog.open) return
+      for (const entry of dialog.querySelectorAll('[data-project]'))
+        entry.querySelector('img').src = preview(entry.dataset.project)
+    },
+  }
+}

@@ -1,0 +1,380 @@
+.universe {
+  --side: clamp(24px, 4.25cqw, 104px);
+  --bottom: max(4.5cqh, 18px, env(safe-area-inset-bottom));
+  --accent: #ffb28e;
+  background: #05070e;
+  color: #f4f5ff;
+  font-family: var(--display);
+  isolation: isolate;
+}
+.universe canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gr-stars,
+.gr-suns {
+  mix-blend-mode: screen;
+}
+.gr-suns {
+  touch-action: none;
+  cursor: crosshair;
+}
+.universe button {
+  min-height: 40px;
+  min-width: 40px;
+  border-radius: 50px;
+  transition:
+    background 0.2s,
+    opacity 0.2s;
+}
+.universe button:hover {
+  background: #d3e8ff1f;
+}
+.universe button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.cosmic-top,
+.cosmic-top nav,
+.cosmic-logo,
+.cosmic-name > div,
+.cosmic-controls,
+.cosmic-direction {
+  display: flex;
+  align-items: center;
+}
+.cosmic-top,
+.cosmic-controls {
+  position: absolute;
+  left: var(--side);
+  right: var(--side);
+  justify-content: space-between;
+}
+.cosmic-top {
+  top: max(env(safe-area-inset-top), 4.6cqh);
+  pointer-events: none;
+}
+.cosmic-top > * {
+  pointer-events: auto;
+}
+.cosmic-logo {
+  gap: 12px;
+}
+#shop .cosmic-logo > svg {
+  width: 2em;
+  height: 2em;
+  transform: rotate(-10deg);
+}
+.cosmic-logo strong {
+  text-transform: uppercase;
+  font-size: clamp(14px, 1.15cqw, 23px);
+  letter-spacing: 0.26em;
+}
+.cosmic-logo .demo-toggle {
+  margin-left: 8px;
+}
+.cosmic-top nav {
+  gap: clamp(5px, 1.2cqw, 22px);
+  font-size: clamp(14px, 1cqw, 18px);
+}
+.cosmic-top button:not(.demo-toggle) {
+  gap: 10px;
+  white-space: nowrap;
+}
+.cosmic-top nav button:has(span) {
+  border: 1px solid #c7dbff63;
+  padding: 0 1.25em;
+}
+.cosmic-top [aria-pressed='true'] {
+  background: #ffaa761f;
+  color: #ffbf8c;
+}
+.cosmic-name {
+  position: absolute;
+  left: var(--side);
+  bottom: calc(var(--bottom) + 54px + 5cqh);
+  pointer-events: none;
+  text-shadow: 0px 2px 12px #0006;
+}
+.cosmic-name > div {
+  gap: 10px;
+}
+.cosmic-name > div:first-child,
+.cosmic-t,
+.cosmic-controls {
+  font: 500 clamp(11px, 0.9cqw, 15px)/1.2 var(--mono);
+  letter-spacing: 0.04em;
+  color: #c0c9df;
+}
+.cosmic-name i {
+  display: block;
+  height: 1px;
+  background: #d4e3ff94;
+  width: 40px;
+}
+.cosmic-name h1 {
+  margin: 0.29em 0 0.42em;
+  font: 400 clamp(34px, min(4.3cqw, 7.5cqh), 90px)/1.16 var(--display);
+  letter-spacing: -0.055em;
+}
+.gravity:lang(zh) .cosmic-name h1 {
+  letter-spacing: 0.06em;
+  font-size: clamp(30px, min(3.5cqw, 6.2cqh), 74px);
+  font-weight: 400;
+}
+.cosmic-name button {
+  border: 1px solid #c7dbff63;
+  pointer-events: auto;
+}
+.cosmic-t {
+  margin-left: 16px;
+}
+.cosmic-direction {
+  pointer-events: none;
+  position: absolute;
+  right: var(--side);
+  bottom: calc(var(--bottom) + 74px + 5cqh);
+  color: #c9d3e4;
+  font: 400 clamp(12px, 1.05cqw, 18px)/1.4 var(--sans);
+  gap: 12px;
+  text-shadow: 0 1px 5px #05070e;
+}
+.cosmic-direction span {
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 0px 5px #ffa87526;
+}
+.cosmic-controls {
+  bottom: var(--bottom);
+  gap: clamp(12px, 1.45cqw, 32px);
+  pointer-events: none;
+}
+.cosmic-controls > * {
+  pointer-events: auto;
+}
+.cosmic-controls button {
+  color: #fff;
+  font-size: 18px;
+}
+.cosmic-controls [data-control='play'] {
+  width: 52px;
+  height: 52px;
+  background: white;
+  color: #060d1f;
+}
+.cosmic-controls [data-control='play']:hover {
+  background: var(--accent);
+}
+.cosmic-controls input {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  background: linear-gradient(to right, #fff 0 var(--fill), #7c829980 var(--fill) 100%) center/100% 2px
+    no-repeat;
+  height: 36px;
+  margin: 0;
+}
+.cosmic-controls input::-webkit-slider-thumb {
+  appearance: none;
+  border: 0;
+  border-radius: 50%;
+  background: white;
+  width: 14px;
+  height: 14px;
+}
+.cosmic-controls input::-moz-range-thumb {
+  border: 0;
+  border-radius: 50%;
+  background: white;
+  width: 14px;
+  height: 14px;
+}
+.cosmic-controls input:disabled {
+  opacity: 0.5;
+}
+.cosmic-now {
+  color: #fcbe9b;
+  min-width: 6.25ch;
+  text-align: right;
+}
+@container studio (width < 740px) {
+  .universe {
+    --side: 5cqw;
+  }
+  .cosmic-top {
+    top: max(2.5cqh, env(safe-area-inset-top));
+  }
+  .cosmic-top nav button:has(span) {
+    padding: 0;
+  }
+  .cosmic-top nav [data-control='force'] {
+    padding: 0 0.75em;
+    gap: 5px;
+  }
+  .cosmic-top nav [data-control='photo'] {
+    border: none;
+  }
+  .cosmic-top [data-control='photo'] span {
+    display: none;
+  }
+  .cosmic-logo {
+    gap: 6px;
+  }
+  .cosmic-logo .demo-toggle {
+    margin: 0;
+  }
+  .cosmic-logo strong {
+    font-size: 13px;
+    letter-spacing: 0.12em;
+  }
+  #shop .cosmic-logo > svg {
+    width: 25px;
+    height: 25px;
+  }
+  .cosmic-controls {
+    gap: 6px;
+  }
+  .cosmic-controls [data-control='play'] {
+    width: 42px;
+    height: 42px;
+  }
+  .cosmic-start {
+    display: none;
+  }
+  .cosmic-controls input {
+    margin-inline: 6px;
+  }
+  .cosmic-name {
+    bottom: calc(var(--bottom) + 74px + 5cqh);
+  }
+  .cosmic-direction {
+    bottom: calc(var(--bottom) + 54px + 1.7cqh);
+    left: calc(var(--side) + 5px);
+    right: auto;
+    font-size: clamp(10px, 3.1cqw, 14px);
+  }
+  .cosmic-direction span {
+    width: 8px;
+    height: 8px;
+  }
+}
+@container studio (width < 370px) {
+  .universe {
+    --side: 3cqw;
+  }
+  .cosmic-logo {
+    gap: 4px;
+  }
+  .cosmic-top button {
+    min-width: 34px;
+  }
+  .cosmic-logo strong {
+    font-size: 11px;
+  }
+  .cosmic-top nav {
+    gap: 1px;
+  }
+  .cosmic-top nav [data-control='force'] {
+    padding: 0 0.45em;
+  }
+  #shop .cosmic-logo > svg {
+    width: 20px;
+  }
+}
+@container studio (height < 660px) {
+  .universe {
+    --bottom: max(2cqh, env(safe-area-inset-bottom));
+  }
+  .cosmic-name > div:first-child {
+    display: none;
+  }
+  .cosmic-name h1,
+  .gravity:lang(zh) .cosmic-name h1 {
+    font-size: 26px;
+  }
+}
+@container studio (height < 510px) {
+  .cosmic-direction {
+    display: none;
+  }
+  .cosmic-top {
+    top: max(2cqh, env(safe-area-inset-top));
+  }
+  .cosmic-name {
+    bottom: calc(var(--bottom) + 48px + 2cqh);
+  }
+  .cosmic-t {
+    display: none;
+  }
+  .cosmic-name h1,
+  .gravity:lang(zh) .cosmic-name h1 {
+    font-size: 22px;
+  }
+  .cosmic-controls [data-control='play'] {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+.cosmic-sky {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+/* Convert the additive light field to a daylight star chart only after
+   the three layers are composited. Photo captures still read the sky. */
+[data-theme='light'] .universe {
+  --accent: #ad401c;
+  background: #f5f7ff;
+  color: #101b38;
+}
+[data-theme='light'] .cosmic-sky {
+  filter: invert(1) hue-rotate(180deg) saturate(1.48);
+}
+[data-theme='light'] .universe button:hover {
+  background: #22336116;
+}
+[data-theme='light'] .universe :is(.cosmic-top nav button, .cosmic-name button) {
+  border-color: #1e37697a;
+}
+[data-theme='light'] .cosmic-top [aria-pressed='true'] {
+  background: #f9986640;
+  color: #992d12;
+}
+[data-theme='light'] .cosmic-name,
+[data-theme='light'] .cosmic-direction {
+  text-shadow: 0 1px 6px #fff;
+}
+[data-theme='light'] .cosmic-name > div:first-child,
+[data-theme='light'] .universe :is(.cosmic-t, .cosmic-controls, .cosmic-direction) {
+  color: #344369;
+}
+[data-theme='light'] .cosmic-name i {
+  background: #24365a75;
+}
+[data-theme='light'] .cosmic-controls button {
+  color: #101b38;
+}
+[data-theme='light'] .cosmic-controls [data-control='play'] {
+  background: #101b38;
+  color: #f9f8ff;
+}
+[data-theme='light'] .cosmic-controls [data-control='play']:hover {
+  background: var(--accent);
+}
+[data-theme='light'] .cosmic-controls input {
+  background-image: linear-gradient(to right, #101b38 0 var(--fill), #7c829980 var(--fill) 100%);
+}
+[data-theme='light'] .cosmic-controls input::-webkit-slider-thumb {
+  background: #101b38;
+}
+[data-theme='light'] .cosmic-controls input::-moz-range-thumb {
+  background: #101b38;
+}
+[data-theme='light'] .cosmic-now {
+  color: var(--accent);
+}
