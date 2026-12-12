@@ -1,6 +1,8 @@
 import { icon } from './icons.js'
 import './phone-link.css'
 
+const githubPages = import.meta.env.VITE_GITHUB_PAGES === 'true'
+
 // An address is requested only when the visitor asks for a QR code and the
 // current hostname would point back at the scanning device itself.
 async function mobileURL(link) {
@@ -23,14 +25,18 @@ export async function phoneLink(language, link) {
   dialog.id = 'phone-link'
   dialog.setAttribute('aria-labelledby', 'phone-title')
   const isLetter = link.hash.startsWith('#letter=')
+  const instructions = githubPages
+    ? t('用手机相机扫码，或复制下方链接。', 'Scan with your phone camera or copy the link below.')
+    : t('用同一局域网内的设备扫码，电脑需保持运行。', 'Scan on the same local network. Keep this computer running.')
+  const linkLabel = githubPages ? t('分享链接', 'Share link') : t('局域网链接', 'Local network link')
   dialog.innerHTML = `<header>
     <h2 id="phone-title">${isLetter ? t('扫码收明信片', 'Scan to open the postcard') : t('在手机上打开', 'Open on your phone')}</h2>
     <button aria-label="${t('关闭', 'Close')}">${icon('close')}</button>
     </header>
     <div class="phone-code"></div>
-    <p>${t('用同一局域网内的设备扫码，电脑需保持运行。', 'Scan on the same local network. Keep this computer running.')}${isLetter ? t('二维码含留言和作品设置。', ' The code includes your note and artwork settings.') : ''}</p>
+    <p>${instructions}${isLetter ? t('二维码含留言和作品设置。', ' The code includes your note and artwork settings.') : ''}</p>
     <div class="phone-url" hidden>
-      <input type="text" aria-label="${t('局域网链接', 'Local network link')}" readonly>
+      <input type="text" aria-label="${linkLabel}" readonly>
       <button>${t('复制', 'Copy')}</button>
     </div>
     <output role="status">${t('正在生成…', 'Preparing…')}</output>`
@@ -45,7 +51,7 @@ export async function phoneLink(language, link) {
   dialog.showModal()
   const status = dialog.querySelector('output')
   try {
-    const url = await mobileURL(link)
+    const url = githubPages ? link : await mobileURL(link)
     if (!dialog.open) return
     const field = dialog.querySelector('input')
     field.value = url.href
@@ -54,7 +60,7 @@ export async function phoneLink(language, link) {
     dialog.querySelector('.phone-url button').onclick = async () => {
       try {
         await navigator.clipboard.writeText(url.href)
-        status.textContent = t('已复制局域网链接', 'Local network link copied')
+        status.textContent = githubPages ? t('已复制链接', 'Link copied') : t('已复制局域网链接', 'Local network link copied')
       } catch {
         field.focus()
         field.select()

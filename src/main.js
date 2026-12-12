@@ -10,6 +10,7 @@ import { createSound, createSession, storage } from './session.js'
 import { validSave } from './replay.js'
 import { createTheme } from './theme.js'
 
+const githubPages = import.meta.env.VITE_GITHUB_PAGES === 'true'
 const $ = (s) => document.querySelector(s)
 const $$ = (s) => [...document.querySelectorAll(s)]
 const root = $('#arcade'),
@@ -230,7 +231,7 @@ function switchTab(next, payload) {
   }
   const url = new URL(location.href)
   if (url.hash.startsWith('#letter=') && demos[tab].slug !== 'post') url.hash = ''
-  if (tab) url.searchParams.set('demo', demos[tab].slug)
+  if (tab || githubPages) url.searchParams.set('demo', demos[tab].slug)
   else url.searchParams.delete('demo')
   if (url.href !== location.href) history.replaceState(history.state, '', url)
   setOriginal()
@@ -327,10 +328,15 @@ function openPanel(name) {
       'beforeend',
       `
       <p>${t('here')}</p>
-      <div class="choices">${modes.map((m) => `<button data-mode-choice="${m}" class="${mode === m ? 'selected' : ''}" aria-pressed="${mode === m}">${icon(m)}${t(m)}</button>`).join('')}</div>
-      <button class="send" data-action="share">${icon('share')}${t('transfer')}</button>
-      <div id="transfer" role="status"></div>`,
+      <div class="choices">${modes.map((m) => `<button data-mode-choice="${m}" class="${mode === m ? 'selected' : ''}" aria-pressed="${mode === m}">${icon(m)}${t(m)}</button>`).join('')}</div>`,
     )
+    if (!githubPages) {
+      panel.insertAdjacentHTML(
+        'beforeend',
+        `<button class="send" data-action="share">${icon('share')}${t('transfer')}</button>
+        <div id="transfer" role="status"></div>`,
+      )
+    }
   } else {
     panel.insertAdjacentHTML(
       'beforeend',
@@ -521,7 +527,7 @@ function act(action, arg) {
       fullscreen()
       break
     case 'share':
-      share()
+      if (!githubPages) share()
       break
     case 'escape':
       if (root.classList.contains('expanded')) fullscreen()
@@ -642,14 +648,14 @@ showcase.addEventListener('close', () => {
   setOriginal()
   theme.refresh()
   const url = new URL(location.href)
-  if (url.searchParams.has('gallery')) {
-    url.searchParams.delete('gallery')
-    history.replaceState(history.state, '', url)
-  }
+  if (url.searchParams.has('gallery')) url.searchParams.delete('gallery')
+  // The Pages home opens the gallery. Keep the arcade address reloadable after closing it.
+  if (githubPages && !tab && !url.searchParams.has('game')) url.searchParams.set('demo', 'arcade')
+  if (url.href !== location.href) history.replaceState(history.state, '', url)
   syncVisibility()
 })
 window.addEventListener('pagehide', session.save)
-window.addEventListener('hashchange', receive)
+if (!githubPages) window.addEventListener('hashchange', receive)
 let savedAt = 0
 function loop(now) {
   requestAnimationFrame(loop)
@@ -678,9 +684,13 @@ scene.setMode('home')
 translatePage()
 // A catalogue link selects the cartridge without starting its clock or
 // overriding a saved run. A one-time transfer always takes precedence.
-if (location.hash.startsWith('#join=')) receive()
-else {
+if (location.hash.startsWith('#join=')) {
+  if (!githubPages) receive()
+} else {
+  const letter = location.hash.startsWith('#letter=')
+  const galleryHome = githubPages && !startParams.has('demo') && !startParams.has('game')
   if (startParams.has('demo')) go(startParams.get('demo'))
-  if (startParams.has('gallery') && !location.hash.startsWith('#letter=')) act('gallery')
+  else if (galleryHome && letter) go('post')
+  if (!letter && (startParams.has('gallery') || galleryHome)) act('gallery')
 }
 requestAnimationFrame(loop)
