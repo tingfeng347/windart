@@ -1,6 +1,21 @@
 // Two sizes of the same print: a spot illustration in the index, a full
 // colour cover when selected. Lines are drawn in a 64-unit square.
 const symbols = {
+  astra: `<path d="m5 42 27-13 27 13v4L32 59 5 46Z" fill="#ffbc60"/>
+    <path d="m5 31 27-13 27 13v4L32 48 5 35Z" fill="#7ed6bc"/>
+    <path d="m5 20 27-13 27 13v4L32 37 5 24Z" fill="#45a396"/>
+    <path d="m6 19 26 13 26-13M32 32v4" fill="none"/>
+    <path d="m16 19 6 3 6-3m13-3 5-2m-5 10 4-2" stroke="#ffdf79" stroke-width="2"/>
+    <path d="m20 14 12-6 12 6v5l-12 6-12-6Z" fill="#333b57"/>
+    <path d="m21 14 11 5 11-5M32 19v5" fill="none"/>
+    <circle cx="30" cy="13" r="1.6" fill="#ffdf79" stroke="none"/>`,
+  palmline: `<circle cx="38" cy="24" r="19" fill="#ffdc68"/>
+    <path d="M10 32h48l-3 19H10Z" fill="#7ed6bc"/>
+    <path d="M12 43q8-8 6-25m2 1Q7 20 4 27q0-11 14-12Q10 10 6 13q6-10 15 0Q24 4 37 8q-10 3-13 8 12-1 12 10-6-6-15-7Z" fill="#78cb94"/>
+    <path d="m10 44 9-10q2-3 6-3h19q4 0 6 3l5 9 4 5v8H5v-7Z" fill="#ff7950"/>
+    <path d="m16 43 7-8h22l5 8Z" fill="#e2f7fc"/>
+    <path d="M11 49h8m27 0h8" stroke="#fff7d6" stroke-width="3"/>
+    <path d="M9 56v4h8v-4m30 0v4h8v-4M27 50h11" fill="#333b57"/>`,
   arcade: `<g transform="rotate(12 32 32)">
     <path d="M17 5h32q5 0 5 6v37q0 12-13 12H17q-4 0-6-5V12z" fill="#ff8d64"/>
     <path d="M13 4h32q5 0 5 5v36q0 11-12 11H13q-4 0-4-4V9q0-5 4-5Z" fill="#fff3d7"/>

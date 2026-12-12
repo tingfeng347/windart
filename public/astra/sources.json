@@ -1,0 +1,14 @@
+{
+  "technical-drawing": {
+    "video": "https://cdn.openai.com/mdx-assets/53ee3208-92f2-4220-bf6a-045fcc4ed950/b6781a03-8322-4fd7-a9bd-4f91a7b61674.80652825.mp4",
+    "poster": "https://cdn.openai.com/mdx-assets/53ee3208-92f2-4220-bf6a-045fcc4ed950/b6781a03-8322-4fd7-a9bd-4f91a7b61674.d393599c.webp"
+  },
+  "pcb-routing": {
+    "video": "https://cdn.openai.com/mdx-assets/53ee3208-92f2-4220-bf6a-045fcc4ed950/77663935-cf17-47c3-b4a0-791a2a43b84c.ceb9a897.mp4",
+    "poster": "https://cdn.openai.com/mdx-assets/53ee3208-92f2-4220-bf6a-045fcc4ed950/77663935-cf17-47c3-b4a0-791a2a43b84c.7bb46f34.webp"
+  },
+  "flexible-circuit": {
+    "video": "https://cdn.openai.com/mdx-assets/53ee3208-92f2-4220-bf6a-045fcc4ed950/bde43456-afa0-4088-941c-3abf80ba59f8.461c8a35.mp4",
+    "poster": "https://cdn.openai.com/mdx-assets/53ee3208-92f2-4220-bf6a-045fcc4ed950/cc258f03-5be2-4ffb-bf43-1cede3ce2a2e.bbfd55ac.webp"
+  }
+}

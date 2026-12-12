@@ -41,6 +41,16 @@ const demos = [
   { slug: 'shadow', load: async () => (await import('./studios/shadow.js')).createShadow },
   { slug: 'grain', load: async () => (await import('./studios/grain.js')).createGrain },
   { slug: 'garden', load: async () => (await import('./studios/garden.js')).createGarden },
+  {
+    slug: 'astra',
+    pauseOnMenu: true,
+    load: async () => (await import('./studios/astra/index.js')).createAstra,
+  },
+  {
+    slug: 'palmline',
+    pauseOnMenu: true,
+    load: async () => (await import('./studios/palmline/index.js')).createPalmline,
+  },
 ]
 const pages = new Map()
 const indexFor = (slug) => demos.findIndex((entry) => entry.slug === slug)
@@ -68,7 +78,7 @@ let toastTimer,
 const t = (key) => translate(lang, key)
 const title = () => games[session.index][lang === 'zh' ? 'titleZh' : 'title']
 const hint = () => games[session.index][lang === 'zh' ? 'hintZh' : 'hint']
-const pageActive = () => !document.hidden && !showcase.open
+const pageActive = () => !document.hidden && !showcase.open && !(menu.open && demos[tab].pauseOnMenu)
 const visible = () => !tab && pageActive()
 const sound = createSound()
 const workMenu = createMenu(menu, demos, t)
@@ -215,6 +225,11 @@ function switchTab(next, payload) {
   const shop = $('#shop')
   shop.hidden = !tab
   scene.show(!tab && view !== 'library')
+  const url = new URL(location.href)
+  if (url.hash.startsWith('#letter=') && demos[tab].slug !== 'post') url.hash = ''
+  if (url.hash.startsWith('#model=') && demos[tab].slug !== 'astra') url.hash = ''
+  url.searchParams.set('demo', demos[tab].slug)
+  if (url.href !== location.href) history.replaceState(history.state, '', url)
   for (const [id, page] of pages) {
     page.host.hidden = id !== tab
     page.instance?.setActive?.(id === tab && pageActive())
@@ -225,10 +240,6 @@ function switchTab(next, payload) {
     if (page.instance) page.instance.accept?.(payload)
     else page.payload = payload
   }
-  const url = new URL(location.href)
-  if (url.hash.startsWith('#letter=') && demos[tab].slug !== 'post') url.hash = ''
-  url.searchParams.set('demo', demos[tab].slug)
-  if (url.href !== location.href) history.replaceState(history.state, '', url)
   updateTitle()
 }
 async function loadPage(id, payload) {
@@ -452,6 +463,7 @@ function act(action, arg) {
     case 'demos':
       input.clear()
       menu.showModal()
+      if (demos[tab].pauseOnMenu) pages.get(tab)?.instance?.setActive(false)
       menu.querySelector('[aria-current]').focus()
       break
     case 'closeDemos':
@@ -618,6 +630,9 @@ for (const popup of [panel, menu]) {
     if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) popup.close()
   })
 }
+menu.addEventListener('close', () => {
+  if (demos[tab].pauseOnMenu) pages.get(tab)?.instance?.setActive(pageActive())
+})
 panel.addEventListener('close', () => {
   last = performance.now()
   dialog = ''

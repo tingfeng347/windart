@@ -17,6 +17,10 @@ const types = {
   '.js': 'text/javascript; charset=utf-8',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.jpg': 'image/jpeg',
+  '.step': 'model/step',
+  '.mp4': 'video/mp4',
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
@@ -90,7 +94,25 @@ async function sendFile(req, res, root, pathname) {
   if (!file.startsWith(root + sep)) return json(res, 404, { error: 'not_found' })
   const info = await stat(file)
   if (!info.isFile()) return json(res, 404, { error: 'not_found' })
-  res.writeHead(200, { 'Content-Type': type, 'Content-Length': info.size, 'Cache-Control': 'no-cache' })
+  // A player can seek without downloading the entire film, including on iOS.
+  const headers = { 'Content-Type': type, 'Content-Length': info.size, 'Cache-Control': 'no-cache' }
+  if (type === 'video/mp4') {
+    headers['Accept-Ranges'] = 'bytes'
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range)
+    if (req.method === 'GET' && range && (range[1] || range[2])) {
+      const start = range[1] ? Number(range[1]) : Math.max(0, info.size - Number(range[2]))
+      const end = range[1] && range[2] ? Math.min(info.size - 1, Number(range[2])) : info.size - 1
+      if (start > end) {
+        res.writeHead(416, { 'Content-Range': 'bytes */' + info.size })
+        return res.end()
+      }
+      headers['Content-Range'] = `bytes ${start}-${end}/${info.size}`
+      headers['Content-Length'] = end - start + 1
+      res.writeHead(206, headers)
+      return pipeline(createReadStream(file, { start, end }), res)
+    }
+  }
+  res.writeHead(200, headers)
   if (req.method === 'HEAD') return res.end()
   await pipeline(createReadStream(file), res)
 }

@@ -4,6 +4,24 @@
 
 [打开在线作品集](https://tingfeng347.github.io/windart/)，或在下方选择一件作品直接体验。
 
+## 工程拆解室
+
+[在线体验](https://tingfeng347.github.io/windart/?demo=astra#model=pcb&view=layers) · [源码](../src/studios/astra/index.js)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../public/previews/astra.zh.dark.webp">
+  <img src="../public/previews/astra.zh.webp" alt="八层电路板上下分离，右侧可调整层间距或独立查看每一层的铜箔与走线">
+</picture>
+
+## 棕榈海湾
+
+[在线体验](https://tingfeng347.github.io/windart/?demo=palmline) · [源码](../src/studios/palmline/index.js)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../public/previews/palmline.zh.dark.webp">
+  <img src="../public/previews/palmline.zh.webp" alt="橘色跑车停在海边的棕榈大道上，左下角的小地图标出落日巡游的路线">
+</picture>
+
 ## 光影雕塑馆
 
 [在线体验](https://tingfeng347.github.io/windart/?demo=shadow) · [源码](../src/studios/shadow.js)

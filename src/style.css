@@ -905,7 +905,7 @@ button > svg {
 #keymap {
   white-space: nowrap;
 }
-kbd {
+#arcade kbd {
   font: 12px monospace;
   border: 1px solid #9fb5d5ba;
   background: #051736;
@@ -988,7 +988,7 @@ kbd {
 [data-theme='light'] #arcade.expanded .game-head [data-action='full'] {
   color: white;
 }
-[data-theme='light'] :is(kbd, #touch button:not(.pressed)) {
+[data-theme='light'] #arcade :is(kbd, #touch button:not(.pressed)) {
   background: #f8fbff;
   color: var(--ink);
   border-color: #1a437b;

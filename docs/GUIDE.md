@@ -2,7 +2,7 @@
 
 [在线体验](https://tingfeng347.github.io/windart/) · [返回仓库](../README.md) · [作品预览](PREVIEWS.md) · [启动](#启动) · [游戏操作](#玩游戏) · [素材来源](#实现和参考来源)
 
-下文的本地链接需要先[启动服务](#启动)。打开[三件新作](http://localhost:4173/?gallery=new)可直接点图体验，也可以在[完整作品集](http://localhost:4173/?gallery=all)里按创作、游玩和商店筛选，或随机打开一件。十三件作品都支持中英文，可随窗口大小和屏幕方向调整布局。
+下文的本地链接需要先[启动服务](#启动)。打开[本期新作](http://localhost:4173/?gallery=new)可直接点图体验，也可以在[完整作品集](http://localhost:4173/?gallery=all)里按创作、游玩和商店筛选，或随机打开一件。十五件作品都支持中英文，可随窗口大小和屏幕方向调整布局。
 
 点九点图标，顶部是当前作品，下面列出其他作品。点封面回到当前画面，点「作品集」浏览大图。掌机的组装、游戏库、设备和操作说明都在掌机封面下方。也可以用方向键选择作品，按 Enter 打开，按 Esc 收起菜单。两家商店保留了原站入口。
 
@@ -16,7 +16,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="studios-dark.png">
-  <img alt="光影雕塑馆、微粒暗房和借景的作品集封面" src="studios.png">
+  <img alt="工程拆解室、棕榈海湾、光影雕塑馆、微粒暗房和借景的作品集封面" src="studios.png">
 </picture>
 
 [亮色预览](studios.png) · [暗色预览](studios-dark.png)
@@ -38,7 +38,7 @@ npm run lan
 | `npm run build` | 生成静态文件到 `dist/` |
 | `npm run preview` | 本机预览静态构建 |
 | `npm run lan` | 构建并启动局域网服务，支持扫码和链接接力 |
-| `npm run previews` | 用 Chrome 的空白会话重新截取中英文、亮暗色共 52 张作品集封面并构建 |
+| `npm run previews` | 用支持 WebGL 2 的 Chrome 在空白会话中重新截取中英文、亮暗色共 60 张作品集封面并构建 |
 | `npm test` | 测试游戏、存档、各工作室的计算逻辑、货架尺寸和接力接口 |
 | `npm run test:browser` | 使用已安装的 Chrome 和临时回环服务验证完整交互，可通过 `CHROME_PATH` 指定浏览器 |
 
@@ -52,7 +52,28 @@ npm run lan
 
 [GitHub Pages 只托管静态文件](https://docs.github.com/zh/pages/getting-started-with-github-pages/what-is-github-pages)。线上版可直接扫码分享作品集或明信片，游戏进度保存在当前浏览器。游戏的跨设备接力需要[局域网服务](../scripts/serve.mjs)，只在本地版提供。
 
-## 三件新作
+## 本期新作
+
+### 工程拆解室
+
+在[金属支架](http://localhost:4173/?demo=astra)上拖动旋转，用滚轮或双指缩放。打开「标注」，点击尺寸放大细节。切到「动态剖切」移动剖面，或切到「工程图」平移、缩放图纸。底部可以下载 STEP 模型或 SVG 图纸。
+
+点右上角的全屏图标或按 F，模型会移到窗口中央。放大时说明文字自动收起，视图按钮移到底部。按住 Shift 拖动、用鼠标右键拖动或用双指移动可以平移。点缩放百分比恢复原始比例，双击画面还可以复位角度。
+
+- [PCB 分层](http://localhost:4173/?demo=astra#model=pcb&view=layers)可以调整层间距。点 L1 到 L8 单看一层，再点一次回到叠层。「信号」视图展示了处理器和内存之间的走线。
+- [柔性电路](http://localhost:4173/?demo=astra#model=flex&view=bend&progress=37)可以拖动滑杆，在折叠和铺平之间停在任意位置。
+
+复制地址栏链接可以分享所选模型、视图、滑杆位置和板层。「原版演示」提供三段视频，支持倍速、下载和复制当前时刻的链接。没有 WebGL 2 时会自动打开视频。模型和图纸用于观察结构，未做制造或电气验证。
+
+### 棕榈海湾
+
+打开[棕榈海湾](http://localhost:4173/?demo=palmline)，按 W、A、S、D 或方向键驾驶，空格拉手刹。停车后按 F 下车步行，再靠近车辆按 F 上车。按 C 切换视角，按 R 回到道路。触屏可以同时按住方向和油门，拖动画面环顾四周。
+
+点小地图或按 M 可以标记目的地。按 Esc 打开暂停菜单，在「任务」里选择落日巡游、环城计时赛、午夜速递或沙滩寻宝。车库可以换漆，余额、任务纪录、已购车漆和当前颜色保存在当前浏览器。初始光线随 WindArt 主题变化，按 T 手动切换时段后以游戏里的选择为准。
+
+打开九点菜单或离开作品，驾驶和声音会暂停。驾驶需要 WebGL 2，不支持时会显示场景预览和返回作品集的入口。
+
+### 光影、照片和庭院
 
 - [光影雕塑馆](http://localhost:4173/?demo=shadow)里，拖动雕塑，让墙上的碎影拼成归燕。按住 Shift 可以微调，接近目标时会自动对齐。点「自制雕塑」输入一个字，或用手指画轮廓，再试试黄铜、胡桃木和雾面玻璃。
 - [微粒暗房](http://localhost:4173/?demo=grain)接受拖放或从设备打开照片。选星尘、针雕、玻璃或丝线，调整密度、起伏和光向。拖动旋转，滚轮或双指缩放，双击复位。照片只在本机处理，刷新后会回到胶片相机示例图。浏览器会记住材质和三个滑杆的值。
@@ -136,6 +157,10 @@ npm run lan
 
 ## 实现和参考来源
 
+[工程拆解室](../src/studios/astra/index.js)沿用本地 `gpt1` 项目的重建模型和[交互逻辑](../src/studios/astra/viewer.js)，与其他工作室共用 [Three.js](../public/licenses/THREE-LICENSE.txt)。原项目的[素材清单](../public/astra/sources.json)记录了 [OpenAI 工程演示](https://openai.com/zh-Hans-CN/index/introducing-gpt-6-3-astra/#technical-drawing)中的三段视频和封面来源。WindArt 使用本地转码的视频，只在进入视频模式后加载。
+
+[棕榈海湾](../src/studios/palmline/index.js)来自本地 `gpt` 项目。[城市](../src/studios/palmline/city.js)、[建筑](../src/studios/palmline/architecture.js)、车辆和人物由代码生成。地表使用 Poly Haven 的 [Asphalt 02](https://polyhaven.com/a/asphalt_02)、[Coast Sand 01](https://polyhaven.com/a/coast_sand_01) 和 [Palm Tree Bark](https://polyhaven.com/a/palm_tree_bark)，天空使用 [Evening Road 01](https://polyhaven.com/a/evening_road_01_puresky) 和 [Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky)。项目附有 [Barlow Condensed](../public/licenses/barlowcondensed-OFL.txt) 和 [Yellowtail](../public/licenses/yellowtail-LICENSE.txt) 的字体许可。
+
 蓝图掌机和两家商店参考了 [OpenAI 中文介绍页](https://openai.com/zh-Hans-CN/index/introducing-gpt-6-3-astra/)和三个嵌入演示的公开页面及脚本。
 
 | 原站观察 | 本地实现 |
@@ -148,6 +173,8 @@ npm run lan
 硬件展示使用原站公开的 [engineering.bin](https://pocket.openai.chatgpt.site/scenes/blueprint/engineering.bin) 和 [engraving.webp](https://pocket.openai.chatgpt.site/scenes/blueprint/engraving.webp)。备用分件图片由本地渲染器从这份模型生成。[BAY 标志](https://bay.openai.chatgpt.site/mark.svg)、[Fruup! 标志](https://fruup.petergostev.chatgpt.site/assets/mark.svg)、[商品摄影](https://fruup.petergostev.chatgpt.site/assets/ice0.webp)、包装、英文品名字图和颗粒纹理由对应演示的公开资源提供。第三方素材的再发布许可尚未核实。如需复用这些素材，请先向原作者确认授权范围。
 
 ## 验证范围
+
+[工程模型测试](../tests/astra.test.js)检查支架网格、柔性电路弯折长度和分享参数。[海湾测试](../tests/palmline.test.js)检查四条任务路线、奖励结算、步行和时段切换。[场景浏览器测试](../scripts/scenes.mjs)检查按需加载、文件下载、刷新后恢复板层、视频播放、驾驶、车库、作品切换和无 WebGL 时的返回路径。
 
 [主题测试](../scripts/appearance.mjs)验证系统外观实时切换、手动选择的优先级、刷新与多标签页同步、中英文封面切换、手机菜单及已编辑明信片的光线保留。[主题控制](../src/theme.js)独立于游戏存档和分享链接。
 

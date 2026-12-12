@@ -1,0 +1,2 @@
+# Preserve the CAD export byte for byte and keep generated geometry out of source diffs.
+public/astra/*.step binary linguist-generated=true

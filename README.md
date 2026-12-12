@@ -1,13 +1,13 @@
 # WindArt
 
-WindArt 收录了十三件浏览器互动作品。转动雕塑，让墙上的碎影拼成一只燕子。也可以把自己种的花插进亲手做的陶瓶，连同窗外的四季寄给朋友。
+WindArt 收录了十五件浏览器互动作品。展开一块八层电路板，开车沿海岸追落日，或把自己种的花插进亲手做的陶瓶，连同窗外的四季寄给朋友。
 
 [在线体验](https://tingfeng347.github.io/windart/) · [作品预览](docs/PREVIEWS.md) · [本地体验](#本地体验) · [使用指南](docs/GUIDE.md)
 
 <a href="https://tingfeng347.github.io/windart/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/gallery-dark.webp">
-    <img src="docs/gallery.webp" alt="WindArt 作品集，展示光影雕塑馆、微粒暗房、借景等十三件作品">
+    <img src="docs/gallery.webp" alt="WindArt 作品集，展示工程拆解室、棕榈海湾、光影雕塑馆等十五件作品">
   </picture>
 </a>
 
@@ -15,6 +15,8 @@ WindArt 收录了十三件浏览器互动作品。转动雕塑，让墙上的碎
 
 | 作品 | 类型 | 试一试 |
 | --- | --- | --- |
+| [工程拆解室 · Astra](https://tingfeng347.github.io/windart/?demo=astra) | 工程可视化 | 剖开金属支架，逐层看 PCB 走线，再把柔性电路铺成一张图。 |
+| [棕榈海湾 · Palmline](https://tingfeng347.github.io/windart/?demo=palmline) | 海滨驾驶 | 沿着棕榈大道兜风，参加环城计时赛，或停下车去沙滩寻宝。 |
 | [光影雕塑馆 · Shadow](https://tingfeng347.github.io/windart/?demo=shadow) | 三维光影 | 把悬空的碎片转到合适的角度，或写一个字做自己的雕塑。 |
 | [微粒暗房 · Grain](https://tingfeng347.github.io/windart/?demo=grain) | 照片创作 | 拖入一张照片，看星尘、针雕、玻璃和丝线如何重现它。 |
 | [借景 · Borrowed Garden](https://tingfeng347.github.io/windart/?demo=garden) | 四季窗景 | 给窗前换一束花，等夏夜的萤火亮起，寄一张明信片。 |

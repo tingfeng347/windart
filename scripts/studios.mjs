@@ -91,19 +91,19 @@ export async function studios({ url, openPage, menuAction, checkViewport, frame 
   }
   await p.goto(url + '?gallery=new&lang=zh')
   await p.waitForSelector('#gallery[open]')
-  assert.equal(await p.locator('[data-project]:visible').count(), 3)
+  assert.equal(await p.locator('[data-project]:visible').count(), 5)
   assert.deepEqual(
     await p.locator('[data-project]:visible').evaluateAll((links) => links.map((a) => a.dataset.project)),
-    ['shadow', 'grain', 'garden'],
+    ['astra', 'palmline', 'shadow', 'grain', 'garden'],
   )
   await p.click('[data-show=qr]')
   await p.waitForSelector('#phone-link canvas')
   assert.equal(new URL(await p.inputValue('#phone-link input')).searchParams.get('gallery'), 'new')
   await p.click('#phone-link header button')
   await p.click('[data-mode=all]')
-  assert.equal(await p.locator('[data-project]:visible').count(), 13)
+  assert.equal(await p.locator('[data-project]:visible').count(), 15)
   await p.click('[data-mode=play]')
-  assert.equal(await p.locator('[data-project]:visible').count(), 3)
+  assert.equal(await p.locator('[data-project]:visible').count(), 4)
   await p.click('[data-mode=create]')
   await p.click('[data-project=pollen]')
   await p.waitForSelector('#gallery', { state: 'hidden' })
