@@ -213,6 +213,14 @@ function translatePage() {
 function updateTitle() {
   document.title = showcase.open ? $('#gallery-title').textContent : workMenu.title()
 }
+// Keep the static console hidden until the initial URL or a user action selects it.
+function syncSurface() {
+  root.hidden = !!tab || showcase.open
+  $('#shop').hidden = !tab
+  $('#actions').hidden = !!tab
+  theme.refresh()
+  updateTitle()
+}
 function switchTab(next, payload) {
   if (next === tab || !demos[next]) return
   if (view === 'play' && !paused) togglePause()
@@ -221,9 +229,7 @@ function switchTab(next, payload) {
   input.clear()
   tab = next
   workMenu.select(tab)
-  $('#actions').hidden = root.hidden = !!tab
-  const shop = $('#shop')
-  shop.hidden = !tab
+  syncSurface()
   scene.show(!tab && view !== 'library')
   const url = new URL(location.href)
   if (url.hash.startsWith('#letter=') && demos[tab].slug !== 'post') url.hash = ''
@@ -240,7 +246,6 @@ function switchTab(next, payload) {
     if (page.instance) page.instance.accept?.(payload)
     else page.payload = payload
   }
-  updateTitle()
 }
 async function loadPage(id, payload) {
   const host = document.createElement('section')
@@ -472,8 +477,7 @@ function act(action, arg) {
     case 'gallery':
       input.clear()
       gallery.show(lang)
-      updateTitle()
-      theme.refresh()
+      syncSurface()
       scene.show(false)
       pages.get(tab)?.instance?.setActive?.(false)
       break
@@ -653,8 +657,7 @@ function syncVisibility() {
 }
 document.addEventListener('visibilitychange', syncVisibility)
 showcase.addEventListener('close', () => {
-  updateTitle()
-  theme.refresh()
+  syncSurface()
   const url = new URL(location.href)
   if (url.searchParams.has('gallery')) url.searchParams.delete('gallery')
   // The bare URL opens the gallery. Keep the arcade reloadable after closing it.
@@ -701,4 +704,5 @@ if (location.hash.startsWith('#join=')) {
   else if (galleryHome && letter) go('post')
   if (!letter && (startParams.has('gallery') || galleryHome)) act('gallery')
 }
+if (!tab && !showcase.open) syncSurface()
 requestAnimationFrame(loop)

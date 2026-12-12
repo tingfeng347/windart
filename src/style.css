@@ -10,7 +10,6 @@
   color-scheme: dark;
   --sans: DM, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   font: 500 14px/1.35 var(--sans);
-  background: #001a5b;
   color: #fafafa;
 }
 * {

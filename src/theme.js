@@ -15,12 +15,13 @@ export function createTheme(t, onChange) {
   const media = matchMedia('(prefers-color-scheme: dark)')
   const root = document.documentElement
   const tint = document.querySelector('meta[name="theme-color"]')
-  const gallery = document.querySelector('#gallery')
+  const arcade = document.querySelector('#arcade')
   let mode = readChoice()
 
   function refresh() {
     const dark = isDark()
-    tint.content = gallery.open ? (dark ? '#141413' : '#f7f7f3') : dark ? '#001a5b' : '#ecf5ff'
+    const arcadeTint = dark ? '#001a5b' : '#ecf5ff'
+    tint.content = arcade.hidden ? getComputedStyle(root).getPropertyValue('--gallery-bg').trim() : arcadeTint
     for (const button of document.querySelectorAll('[data-action="toggleTheme"]')) {
       button.title = button.ariaLabel = t(dark ? 'useLight' : 'useDark')
       button.innerHTML = icon(dark ? 'sun' : 'moon')

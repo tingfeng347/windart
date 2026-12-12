@@ -3,8 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="theme-color" content="#001a5b" />
+    <meta name="theme-color" content="#f7f7f3" />
     <meta name="color-scheme" content="light dark" />
+    <style>
+      :root {
+        --gallery-bg: #f7f7f3;
+        background: var(--gallery-bg);
+      }
+      :root[data-theme='dark'] {
+        --gallery-bg: #141413;
+      }
+    </style>
     <script>
       // Paint the right paper even while the application bundle is in flight.
       {
@@ -17,6 +26,9 @@
         const root = document.documentElement
         const systemDark = matchMedia('(prefers-color-scheme: dark)').matches
         root.dataset.theme = choice === 'dark' || choice === 'light' ? choice : systemDark ? 'dark' : 'light'
+        document.querySelector('meta[name=theme-color]').content = getComputedStyle(root)
+          .getPropertyValue('--gallery-bg')
+          .trim()
       }
     </script>
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
@@ -24,7 +36,7 @@
   </head>
   <body>
     <main>
-      <section id="arcade" class="blueprint" aria-label="Pocket Arcade" tabindex="0">
+      <section id="arcade" class="blueprint" aria-label="Pocket Arcade" tabindex="0" hidden>
         <div id="stage">
           <svg class="wires" aria-hidden="true"><path /></svg>
           <canvas id="model" aria-hidden="true"></canvas>
