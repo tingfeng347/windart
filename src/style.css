@@ -87,6 +87,22 @@ main {
 .blueprint {
   --u: 0.57px;
   --ink: #f4f8ff;
+  --muted: #badcff;
+  --rule: #c4ddff80;
+  --ground: #051e5a;
+  --panel: #001d61b8;
+  --accent: #a0edff;
+  --action: var(--ink);
+  --action-ink: #001f67;
+  --action-hover: #a0edff;
+  --wash: #a5cfff20;
+  --pressed: #91eeff7a;
+  --glass: #061d4e;
+  --key-cap: #052462;
+  --key-shadow: #091842;
+  --bar-bg: #080c13;
+  --frame: #e0ecffec;
+  --wire: #def1ff;
   --minor: #78a7fa0f;
   --major: #7cbeff0d;
   --sheet: radial-gradient(ellipse 87% 85% at 51% 43%, #002477, #00216e 48%, #001a5b);
@@ -112,11 +128,33 @@ main {
       calc(5 * var(--cell)),
     var(--sheet);
 }
+[data-theme='light'] .blueprint {
+  --ink: #0b3576;
+  --muted: #174881;
+  --rule: #2e5c995e;
+  --ground: #f6fbff;
+  --panel: #f7fbffea;
+  --accent: #005fb2;
+  --action-ink: #fff;
+  --action-hover: #005fb2;
+  --wash: #b9d9ff66;
+  --key-cap: #f8fbff;
+  --key-shadow: #456f9c;
+  --bar-bg: #f9fcff;
+  --frame: #235698;
+  --wire: #1a4891;
+  --minor: #386cc111;
+  --major: #3970ab1b;
+  --sheet: radial-gradient(ellipse 84% 72% at 50% 48%, #fbfcfa, #e6f1fd);
+}
+[data-theme='light'] [data-palette='blueprint'] #fallback {
+  filter: invert(1) hue-rotate(180deg) contrast(0.92);
+}
 .blueprint::after {
   content: '';
   position: absolute;
   inset: var(--pad);
-  border: var(--line) solid #e0ecffec;
+  border: var(--line) solid var(--frame);
   pointer-events: none;
   z-index: 3;
 }
@@ -133,11 +171,11 @@ main {
 }
 #arcade.expanded .game-head [data-action='full'] {
   pointer-events: auto;
-  background: #021c58db;
+  background: var(--ground);
   border-radius: 8px;
 }
 .blueprint button:hover {
-  color: #a0edff;
+  color: var(--accent);
 }
 .plot-head,
 .wordmark {
@@ -181,7 +219,7 @@ main {
 .shortcuts {
   gap: 1.8cqw;
   padding-right: 2.1cqw;
-  border-right: var(--line) solid #e0ecff8c;
+  border-right: var(--line) solid var(--rule);
 }
 .plot-tools :is(.sound, .demo-toggle, [data-action='toggleTheme']) svg {
   width: max(23px, 33 * var(--u));
@@ -204,11 +242,6 @@ main {
     display: none;
   }
 }
-@container (width < 450px) {
-  .lang-quick i {
-    display: none;
-  }
-}
 @container (width < 375px) {
   .plot-tools .lang-quick {
     display: none;
@@ -220,7 +253,7 @@ main {
   left: var(--margin);
   width: max(264px, 460 * var(--u));
   border: var(--line) solid var(--ink);
-  background: #001d61b8;
+  background: var(--panel);
 }
 .selection {
   display: grid;
@@ -236,7 +269,7 @@ main {
 .selection:hover,
 .transport button:hover,
 .part-actions button:hover {
-  background: #a5cfff20;
+  background: var(--wash);
 }
 .selection span {
   display: grid;
@@ -263,8 +296,8 @@ main {
   stroke-width: 2.5;
 }
 #play {
-  background: var(--ink);
-  color: #001f67;
+  background: var(--action);
+  color: var(--action-ink);
   height: 68%;
   font-size: max(20px, 31 * var(--u));
   letter-spacing: 0.105em;
@@ -275,7 +308,7 @@ main {
   width: 0.93em;
 }
 #play:hover {
-  background: #a0edff;
+  background: var(--action-hover);
 }
 :lang(zh) #play {
   font-size: max(16px, 27 * var(--u));
@@ -325,12 +358,12 @@ main {
   cursor: grabbing;
 }
 #hits .pressed {
-  background: #91eeff7a;
-  box-shadow: 0 0 24px #93fcff77;
+  background: var(--pressed);
+  box-shadow: 0 0 24px var(--pressed);
 }
 .wires {
   fill: none;
-  stroke: #def1ff;
+  stroke: var(--wire);
   stroke-width: var(--line);
   stroke-linecap: round;
   stroke-dasharray: 1 6;
@@ -340,7 +373,7 @@ main {
   line-height: 1.4;
   letter-spacing: 1px;
   text-align: center;
-  color: #eff6ff;
+  color: var(--ink);
   white-space: nowrap;
 }
 .rear-print {
@@ -399,7 +432,7 @@ main {
   min-width: 30px;
 }
 .part-name {
-  border-top: var(--line) solid #c4ddff8a;
+  border-top: var(--line) solid var(--rule);
   font-size: 1.22em;
 }
 #detail .part-actions {
@@ -407,10 +440,10 @@ main {
   gap: 22px;
 }
 #detail p {
-  border-top: 1px solid #c4ddff65;
+  border-top: 1px solid var(--rule);
   padding: 12px 4px;
   line-height: 1.5;
-  color: #c5eaff;
+  color: var(--muted);
 }
 #annotations svg {
   position: absolute;
@@ -421,20 +454,20 @@ main {
 }
 #annotations path {
   fill: none;
-  stroke: #9ae8ff;
+  stroke: var(--accent);
   stroke-width: 1;
 }
 #annotations circle {
-  fill: #9ae8ff;
-  stroke: #002269;
+  fill: var(--accent);
+  stroke: var(--ground);
   stroke-width: 0.85;
 }
 #annotations button {
   position: absolute;
-  background: #001b5dc4;
+  background: var(--panel);
   font-size: clamp(11px, 1.32cqw, 17px);
-  border-bottom: 1px solid #9ae8ff;
-  color: white;
+  border-bottom: 1px solid var(--accent);
+  color: var(--ink);
   transform: translateY(-100%);
   padding: 6px;
   white-space: nowrap;
@@ -443,7 +476,7 @@ main {
   transform: translate(-100%, -100%);
 }
 #annotations button:hover {
-  color: #90f4ff;
+  color: var(--accent);
 }
 .portrait .selector {
   width: min(530px, 100% - 36px);
@@ -508,7 +541,8 @@ main {
 .game-head {
   top: 0;
   height: 56px;
-  background: #080c13;
+  background: var(--bar-bg);
+  box-shadow: 0 1px 0 var(--rule);
   padding: 0 2%;
   z-index: 2;
 }
@@ -524,7 +558,7 @@ main {
   padding: 0 0.38em;
 }
 .game-head button:hover {
-  background: #ffffff16;
+  background: var(--wash);
   border-radius: 6px;
 }
 .now {
@@ -548,7 +582,7 @@ main {
   pointer-events: none;
 }
 .best {
-  color: #9ddaff;
+  color: var(--muted);
   white-space: nowrap;
 }
 #touch {
@@ -566,9 +600,9 @@ main {
   aspect-ratio: 10/9;
   width: min(88cqw, 100cqh - 118px) !important;
   box-shadow:
-    0 0 0 2px #a6cfff,
-    0 0 0 9px #061d4e,
-    0 0 0 10px #a6cfff;
+    0 0 0 2px var(--frame),
+    0 0 0 9px var(--glass),
+    0 0 0 10px var(--frame);
 }
 #stage {
   --pad-h: clamp(116px, min(39cqw, 24cqh), 168px);
@@ -591,15 +625,15 @@ main {
   touch-action: none;
 }
 #touch button {
-  border: 1.5px solid #b5dcff;
-  background: #052462;
-  color: white;
+  border: 1.5px solid var(--muted);
+  background: var(--key-cap);
+  color: var(--ink);
   touch-action: none;
-  box-shadow: 0 3px 0 #091842;
+  box-shadow: 0 3px 0 var(--key-shadow);
 }
 #touch button.pressed {
-  background: #92e4ff;
-  color: #082c69;
+  background: var(--ink);
+  color: var(--ground);
 }
 .pad {
   display: grid;
@@ -740,22 +774,22 @@ main {
   top: 16%;
   transform: translateX(-50%);
   padding: 9px 17px;
-  color: white;
-  background: #061632ed;
+  color: var(--ink);
+  background: var(--ground);
   font: 500 14px var(--sans);
   width: max-content;
   max-width: 86%;
   text-align: center;
-  border: 1px solid #7fc2ff;
+  border: 1px solid var(--muted);
 }
 #panel {
-  background: #051e5a;
+  background: var(--ground);
   color: var(--ink);
   padding: 23px;
   width: min(440px, 90%);
   max-height: min(88dvh, 730px);
-  border: 1px solid #afd8ff;
-  box-shadow: 0 16px 60px #0008;
+  border: 1px solid var(--muted);
+  box-shadow: 0 16px 60px #0006;
   font: 500 15px/1.55 var(--sans);
 }
 #panel::backdrop {
@@ -776,10 +810,10 @@ main {
 }
 #panel p {
   margin: 12px 0;
-  color: #c2dbff;
+  color: var(--muted);
 }
 #panel .line {
-  border-top: 1px solid #b1d8ff40;
+  border-top: 1px solid var(--rule);
   padding: 10px 0;
 }
 #panel .choices button,
@@ -788,12 +822,12 @@ main {
   flex-direction: column;
   flex: 1;
   height: 84px;
-  border: 1px solid #91beef;
+  border: 1px solid var(--muted);
 }
 #panel .choices button.selected,
 #panel .send {
-  background: var(--ink);
-  color: #001d66;
+  background: var(--action);
+  color: var(--action-ink);
 }
 #panel .send {
   margin: 14px 0;
@@ -809,9 +843,9 @@ main {
 }
 #panel input {
   padding: 8px;
-  color: white;
-  background: #001134;
-  border: 1px solid #7fbbfe;
+  color: var(--ink);
+  background: var(--key-cap);
+  border: 1px solid var(--muted);
   width: 100%;
   font: 14px var(--sans);
 }
@@ -906,20 +940,20 @@ button > svg {
 }
 #arcade kbd {
   font: 12px monospace;
-  border: 1px solid #9fb5d5ba;
-  background: #051736;
+  border: 1px solid var(--muted);
+  background: var(--key-cap);
   border-radius: 4px;
-  box-shadow: 0 1px #8daed480;
+  box-shadow: 0 1px var(--key-shadow);
   padding: 4px 7px;
   margin-inline: 0.7em 0.15em;
 }
 #panel .copy-link {
   margin-top: 8px;
-  color: #b6eeff;
+  color: var(--accent);
   font-size: 14px;
 }
 #panel .copy-link:hover {
-  color: white;
+  color: var(--ink);
 }
 #transfer {
   text-align: center;
@@ -931,83 +965,4 @@ button > svg {
   #keymap {
     display: none;
   }
-}
-
-/* A positive print of the same technical drawing. The LCD is a separate
-   surface, so changing paper has no effect on the game's colour or pixels. */
-[data-theme='light'] .blueprint {
-  --ink: #0b3576;
-  --minor: #386cc111;
-  --major: #3970ab1b;
-  --sheet: radial-gradient(ellipse 84% 72% at 50% 48%, #fbfcfa, #e6f1fd);
-}
-[data-theme='light'] .blueprint::after {
-  border-color: #235698;
-}
-[data-theme='light'] .blueprint button:hover {
-  color: #005fb2;
-}
-[data-theme='light'] .blueprint :is(.shortcuts, .part-name, #detail p) {
-  border-color: #2e5c995e;
-}
-[data-theme='light'] :is(.cell-type, #detail p, .best) {
-  color: #174881;
-}
-[data-theme='light'] #fallback {
-  filter: invert(1) hue-rotate(180deg) contrast(0.92);
-}
-[data-theme='light'] .wires {
-  stroke: #1a4891;
-}
-[data-theme='light'] .selector {
-  background: #f7fbffea;
-}
-[data-theme='light'] #play {
-  color: white;
-}
-[data-theme='light'] #play:hover {
-  background: #005fb2;
-}
-[data-theme='light'] #annotations path {
-  stroke: #065991;
-}
-[data-theme='light'] #annotations circle {
-  fill: #065991;
-  stroke: white;
-}
-[data-theme='light'] #annotations button {
-  background: #e3f2ffeb;
-  border-color: currentColor;
-  color: var(--ink);
-}
-[data-theme='light'] .blueprint:not(.expanded) .game-head {
-  background: #f9fcff;
-  box-shadow: 0 1px 0 #0c316052;
-}
-[data-theme='light'] #arcade.expanded .game-head [data-action='full'] {
-  color: white;
-}
-[data-theme='light'] #arcade :is(kbd, #touch button:not(.pressed)) {
-  background: #f8fbff;
-  color: var(--ink);
-  border-color: #1a437b;
-  box-shadow: 0 2px 0 #456f9c;
-}
-[data-theme='light'] #panel {
-  background: #f6fbff;
-  border-color: #4974a3;
-  box-shadow: 0 15px 65px #193b6966;
-}
-[data-theme='light'] #panel :is(p, .copy-link) {
-  color: #225387;
-}
-[data-theme='light'] #panel .line {
-  border-color: #52759b45;
-}
-[data-theme='light'] #panel :is(.choices button.selected, .send) {
-  color: white;
-}
-[data-theme='light'] #panel input {
-  background: white;
-  color: #0d2848;
 }

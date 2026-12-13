@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 
 const choice = (value) => '#demo-menu [data-theme-choice="' + value + '"]'
 const quick = '[data-action="toggleTheme"]'
+const swatch = (value) => '#arcade [data-palette-choice="' + value + '"]'
 const palette = (p, value, mode = value) =>
   p.waitForSelector('html[data-theme="' + value + '"][data-theme-mode="' + mode + '"]')
 
@@ -39,6 +40,55 @@ async function firstPaint({ openPage, frame, url }) {
     assert.equal(await tint(), color)
   }
   await p.close()
+}
+
+// Inspect the composited screen. A CSS filter or cover can change what the
+// player sees even when the source canvas still has exactly the same pixels.
+export async function arcadeScreens({ openPage, menuAction, frame, url }) {
+  const p = await openPage({ colorScheme: 'light', viewport: { width: 1440, height: 900 } })
+  await p.addInitScript(() => {
+    // Keep drawing with reduced motion, but don't advance the game clock.
+    const request = window.requestAnimationFrame.bind(window)
+    window.requestAnimationFrame = (callback) => request(() => callback(100))
+  })
+  await p.goto(url + '?game=mossbound')
+  await p.waitForSelector('#arcade[data-renderer] #game')
+  await p.evaluate(() => document.fonts.ready)
+  async function screen() {
+    await frame(p)
+    const canvas = p.locator('#game:visible, .lib-lcd canvas:visible')
+    const { x, y, width, height } = await canvas.boundingBox()
+    // Stay inside the slanted LCD and exclude the coloured bezel.
+    return p.screenshot({
+      clip: {
+        x: Math.ceil(x + width * 0.06),
+        y: Math.ceil(y + height * 0.18),
+        width: Math.floor(width * 0.88),
+        height: Math.floor(height * 0.64),
+      },
+    })
+  }
+  for (const pose of ['exploded', 'assembled']) {
+    if (pose === 'assembled') await p.click('#home [data-action=pack]')
+    const original = await screen()
+    await p.click('#home ' + quick)
+    assert(original.equals(await screen()), pose + ' LCD changed with the theme')
+    await p.click(swatch('blueprint'))
+    assert(original.equals(await screen()), pose + ' LCD changed with the palette')
+    await p.click(swatch('print'))
+  }
+  for (const [control, view, next] of [
+    ['.selection', 'library', 'blueprint'],
+    ['.lib-play', 'game', 'print'],
+  ]) {
+    await p.click(control)
+    const original = await screen()
+    await menuAction(p, '[data-palette-choice=' + next + ']')
+    assert.equal(await p.getAttribute('#arcade', 'data-palette'), next)
+    assert(original.equals(await screen()), view + ' LCD changed with the palette')
+  }
+  await p.close()
+  console.log('LCD colours preserved on exploded and assembled consoles, library and gameplay')
 }
 
 export async function appearance({ openPage, openMenu, frame, url }) {
@@ -83,9 +133,28 @@ export async function appearance({ openPage, openMenu, frame, url }) {
   await p.click('[data-project=arcade]')
   await p.waitForSelector('#arcade[data-renderer]')
   assert.equal(await p.title(), 'Pocket Arcade')
+  assert.equal(await p.getAttribute('#arcade', 'data-palette'), 'print')
+  assert.equal(await p.getAttribute(swatch('print'), 'aria-pressed'), 'true')
+  assert.match(await p.getAttribute(swatch('print'), 'aria-label'), /Black & gold/)
   await p.setViewportSize({ width: 320, height: 568 })
   await p.locator('#home ' + quick).tap()
   await palette(p, 'light')
+  assert.match(await p.getAttribute(swatch('print'), 'aria-label'), /Vermilion/)
+  const ink = () => p.locator('#arcade').evaluate((el) => getComputedStyle(el).color)
+  const warm = await ink()
+  await p.tap(swatch('blueprint'))
+  assert.notEqual(await ink(), warm)
+  await palette(p, 'light')
+  await p.reload()
+  await p.waitForSelector('#arcade[data-renderer][data-palette=blueprint]')
+  assert.equal(await p.getAttribute(swatch('blueprint'), 'aria-pressed'), 'true')
+  await p.tap('.part[data-part="1"]')
+  await p.tap('#detail [data-action=spread]')
+  await p.tap(swatch('print'))
+  assert.equal(await ink(), warm)
+  assert.equal(await p.innerText('#detail strong'), 'Circuit board')
+  assert.equal(await p.innerText('#detail [data-action=spread]'), 'Join')
+  await p.tap('#detail [data-action=closePart]')
   await openMenu(p)
   const menu = p.locator('#demo-menu')
   assert.equal(await menu.locator('a').count(), 0, 'No Pocket Arcade source link')
@@ -152,6 +221,11 @@ export async function appearance({ openPage, openMenu, frame, url }) {
   await peer.click('#gallery ' + quick)
   await palette(p, 'dark')
   assert.equal(await draft(), saved)
+  await peer.click('#gallery [data-show=close]')
+  await peer.click(swatch('blueprint'))
+  await p.waitForSelector('#arcade[data-palette=blueprint]', { state: 'attached' })
+  await palette(p, 'dark')
+  assert.equal(await draft(), saved)
   await p.context().close()
-  console.log('First paint, themes, bilingual covers, cross-tab preferences and authored lighting passed')
+  console.log('First paint, themes, Arcade palettes, bilingual covers, cross-tab preferences and authored lighting passed')
 }

@@ -1,4 +1,5 @@
 import './style.css'
+import './arcade-palette.css'
 import { createMenu } from './menu.js'
 import { createScene } from './scene.js'
 import { games } from './games.js'
@@ -97,11 +98,15 @@ const session = createSession(
   (best) => ($('.best').textContent = t('best') + ' ' + best),
 )
 const scene = createScene(root, act, t)
-const theme = createTheme(t, (dark) => {
-  scene.redraw()
-  gallery.setTheme()
-  for (const page of pages.values()) page.instance?.setTheme?.(dark)
-})
+const theme = createTheme(
+  t,
+  (dark) => {
+    scene.redraw()
+    gallery.setTheme()
+    for (const page of pages.values()) page.instance?.setTheme?.(dark)
+  },
+  scene.redraw,
+)
 const library = createLibrary($('#library'), {
   games,
   canResume: session.canResume,
@@ -152,12 +157,14 @@ function presentation() {
   $('#screen').hidden = view === 'play' && paused
   $('#actions [data-action=pack]').hidden = view !== 'home'
   $('#actions [data-action=library]').hidden = view === 'library'
+  $('#actions [data-palette-choice]').hidden = view === 'home'
   for (const button of $$('[data-action=pack]')) {
     const text = t(scene.packed ? 'unpack' : 'pack')
     button.querySelector('span').textContent = text
     label(button, text)
   }
-  for (const button of $$('#actions button')) label(button, button.innerText || button.textContent.trim())
+  for (const button of $$('#actions [data-action]'))
+    label(button, button.innerText || button.textContent.trim())
   $('#count').textContent = String(session.index + 1).padStart(2, '0') + ' / ' + games.length
   $('#title').textContent = title()
   $('#playing').textContent = title()
@@ -617,6 +624,7 @@ document.addEventListener('click', (e) => {
   if (!button) return
   if (button.dataset.themeChoice) return theme.choose(button.dataset.themeChoice)
   if (menu.contains(button)) menu.close()
+  if (button.dataset.paletteChoice) return theme.choosePalette(button.dataset.paletteChoice)
   if (button.dataset.tab != null) {
     switchTab(+button.dataset.tab)
     if (!tab && e.detail > 0) root.focus({ preventScroll: true })

@@ -4,7 +4,7 @@ import { chromium, webkit } from 'playwright-core'
 import { games } from '../src/games.js'
 import { createArcadeServer } from './serve.mjs'
 import { studios, artworks } from './studios.mjs'
-import { appearance } from './appearance.mjs'
+import { appearance, arcadeScreens } from './appearance.mjs'
 import { scenes } from './scenes.mjs'
 
 // This test never binds the development machine's LAN interface or needs
@@ -103,6 +103,16 @@ async function geometry(page) {
     if (document.documentElement.scrollWidth > innerWidth + 1) issues.push('horizontal overflow')
     if (overlaps('.wordmark', '.plot-tools')) issues.push('home tools overlap brand')
     if (document.querySelector('#arcade').dataset.mode === 'home') {
+      if (
+        bounds('#home [data-palette-choice=blueprint]').right >
+        bounds('#home [data-palette-choice=print]').left
+      )
+        issues.push('blueprint swatch should be on the left')
+      for (const swatch of document.querySelectorAll('#home [data-palette-choice]')) {
+        const r = bounds(swatch)
+        if (!swatch.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)))
+          issues.push('palette control covered')
+      }
       for (const part of document.querySelectorAll('.part:not([hidden])')) {
         if (overlaps(part, '.selector') || overlaps(part, '.plot-head'))
           issues.push('part ' + part.dataset.part + ' covered')
@@ -265,7 +275,7 @@ async function handoff({ a, link, snapshot }) {
   console.log('All ' + games.length + ' cartridges rendered unique frames, wrapped and restarted')
 }
 async function fallback() {
-  const page = await openPage()
+  const page = await openPage({ colorScheme: 'light' })
   await page.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext = function (kind, ...options) {
@@ -276,11 +286,31 @@ async function fallback() {
     Object.defineProperty(navigator, 'getGamepads', { value: () => [window.testPad] })
   })
   await ready(page)
-  await page.waitForSelector('#arcade[data-renderer=fallback] #fallback img')
+  await page.waitForSelector('#arcade[data-renderer=fallback] #fallback canvas')
   await page.evaluate(() =>
     Promise.all([...document.querySelectorAll('#fallback img')].map((img) => img.decode())),
   )
   assert.equal(await page.locator('#fallback img').count(), 10)
+  const parts = page.locator('#fallback canvas:visible')
+  assert.equal(await parts.count(), 10)
+  const board = () =>
+    page.locator('#fallback img[src$="/1.webp"] + canvas').evaluate((canvas) => {
+      const ctx = canvas.getContext('2d')
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data
+      let vermilion = 0
+      for (let i = 0; i < data.length; i += 4)
+        if (data[i] > 160 && data[i + 1] < 90 && data[i + 3] > 230) vermilion++
+      return vermilion / (data.length / 4)
+    })
+  assert((await board()) > 0.25, 'Paper print uses a vermilion circuit board')
+  await page.click('#home [data-action=toggleTheme]')
+  await frame(page)
+  assert((await board()) < 0.01, 'Gilt print reserves red for the lacquered keys and batteries')
+  await page.click('#home [data-palette-choice=blueprint]')
+  await page.waitForSelector('#fallback img')
+  assert.equal(await parts.count(), 0)
+  await page.click('#home [data-palette-choice=print]')
+  await page.waitForSelector('#fallback canvas')
   for (const [width, height] of [
     [320, 568],
     [390, 844],
@@ -474,6 +504,7 @@ try {
       ? await webkit.launch({ headless: true })
       : await chromium.launch({ ...chrome, headless: true })
   await handoff(await desktop())
+  await arcadeScreens({ openPage, menuAction, frame, url })
   await fallback()
   await shops()
   await appearance({ openPage, openMenu, frame, url })

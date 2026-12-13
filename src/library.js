@@ -153,7 +153,7 @@ const repeat = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join(''
 function cartridge() {
   const outline = 'M5 0H207Q210 0 210 3V13H225Q228 13 228 16V283Q228 287 224 287H5Q0 287 0 282V5Q0 0 5 0Z'
   const shell = `
-    <path d="${outline}" fill="#092361"/>
+    <path d="${outline}" fill="var(--lib-side, #092361)"/>
     <path d="${outline}" fill="url(#lib-hatch)"/>
     ${repeat(3, (i) => `<path d="${outline}" transform="translate(${i * 2 + 2} 1)" stroke-opacity=".45"/>`)}
     <path d="${outline}" transform="translate(7 2) scale(.968 .995)" fill="url(#lib-enamel)"/>
@@ -162,13 +162,13 @@ function cartridge() {
     <svg aria-hidden="true" class="lib-back" viewBox="0 0 430 410">
       <defs>
         <pattern id="lib-hatch" patternUnits="userSpaceOnUse" width="4" height="4">
-          <path d="M-1 1L1 -1 M0 4L4 0 M3 5L5 3" stroke="#a6caff" stroke-width=".55"/>
+          <path d="M-1 1L1 -1 M0 4L4 0 M3 5L5 3" stroke="var(--lib-hatch, #a6caff)" stroke-width=".55"/>
         </pattern>
         <linearGradient id="lib-enamel" x2="1" y2="1">
-          <stop stop-color="#113c91"/><stop offset=".33" stop-color="#0a2d7b"/><stop offset="1" stop-color="#061f5d"/>
+          <stop stop-color="var(--lib-high, #113c91)"/><stop offset=".33" stop-color="var(--lib-mid, #0a2d7b)"/><stop offset="1" stop-color="var(--lib-low, #061f5d)"/>
         </linearGradient>
         <linearGradient id="lib-metal">
-          <stop stop-color="#f0f6ff"/><stop offset=".28" stop-color="#7295d6"/><stop offset="1" stop-color="#ccdcff"/>
+          <stop stop-color="var(--lib-contact, #f0f6ff)"/><stop offset=".28" stop-color="var(--lib-shadow, #7295d6)"/><stop offset="1" stop-color="var(--lib-shine, #ccdcff)"/>
         </linearGradient>
       </defs>
       <g transform="matrix(1 -.093 0 1 21 58)" stroke-width=".78">
@@ -184,9 +184,9 @@ function cartridge() {
     </svg>
     <svg aria-hidden="true" class="lib-pcb" viewBox="0 0 430 410">
       <g transform="matrix(1 -.093 0 1 105 137)">
-        <path d="M0 0H164V222H0Z" fill="#12317e"/><path d="M3 3H161V220H3Z"/>
-        <path d="M7 34H157V184H7Z" fill="#0c2a72"/>
-        <path d="M18 40H65V108H18Z" fill="#031848"/>
+        <path d="M0 0H164V222H0Z" fill="var(--lib-board, #12317e)"/><path d="M3 3H161V220H3Z"/>
+        <path d="M7 34H157V184H7Z" fill="var(--lib-trace, #0c2a72)"/>
+        <path d="M18 40H65V108H18Z" fill="var(--lib-chip, #031848)"/>
         <path d="M36 71H55M36 74H54M36 77H50"/>
         ${repeat(16, (i) => `<path d="M14 ${42 + 4 * i}h3v2h-3Z M4 ${17 + 11 * i}h2v2H4Z"/>`)}
         ${repeat(9, (i) => `<path d="M${9 + i * 9} 12h5v4h-5Z m2 4v13 M${9 + i * 9} 12v-3"/>`)}
@@ -205,12 +205,12 @@ function cartridge() {
           <path d="M13 9H203V19H221V282H13Z" fill="url(#lib-hatch)" stroke="none" opacity=".16"/>
           ${repeat(3, (i) => `<path transform="translate(0 ${i * 24})" d="M9 20L21 33V49L9 36Z" fill="url(#lib-hatch)"/>`)}
           <path d="M9 120H6V286M221 286V121H227"/>
-          <path d="M32 25L41 20H196L203 28V43Q203 69 176 69H40L32 62Z" fill="#071c54"/>
+          <path d="M32 25L41 20H196L203 28V43Q203 69 176 69H40L32 62Z" fill="var(--lib-slot, #071c54)"/>
           <path d="M32 25L41 20H196L203 28V43Q203 69 176 69H40L32 62Z
             M42 31H193V43Q193 58 177 58H42Z" fill="url(#lib-hatch)" fill-rule="evenodd"/>
           <path d="M32 25L42 31L41 20M32 62L42 58L40 69M196 20L193 31L203 28M193 43L203 43M188 54L196 62"/>
           <text class="lib-logo" x="118" y="53" textLength="139" lengthAdjust="spacingAndGlyphs">MODRETRO</text>
-          <rect x="30" y="80" width="175" height="173" rx="9" fill="#041945" stroke-width="1.6"/>
+          <rect x="30" y="80" width="175" height="173" rx="9" fill="var(--lib-bezel, #041945)" stroke-width="1.6"/>
           <rect x="34" y="82" width="168" height="169" rx="7"/>
           <rect x="38" y="84" width="160" height="165" rx="3"/>
           <path d="M103 258H132Q137 258 132 263L119 280Q117 282 115 280L102 263Q98 258 103 258Z
@@ -309,7 +309,7 @@ export function createLibrary(element, { games, canResume, onSelect, onPlay, onB
       </div>
       <div class="lib-preview" role="img">${cartridge()}</div>
       <svg aria-hidden="true" class="lib-guides">
-        <path fill="none" stroke="#84e4ff" stroke-width="1.1"/>
+        <path fill="none" stroke="var(--accent)" stroke-width="1.1"/>
         <circle r="2.5" fill="currentColor"/>
       </svg>
       <div class="lib-status">

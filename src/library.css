@@ -3,9 +3,8 @@
   container: library / size;
   inset: 0;
   --lu: clamp(0.8px, calc(1.745 * var(--u)), 1.32px);
-  --lib-hairline: var(--line) solid rgb(195 220 255 / 0.46);
+  --lib-hairline: var(--line) solid var(--rule);
   --lib-outline: var(--line) solid var(--ink);
-  --lib-blue: #001e6b;
   color: var(--ink);
   line-height: 1;
   user-select: none;
@@ -24,7 +23,7 @@
   touch-action: manipulation;
 }
 #library button:focus-visible {
-  outline: 2px solid #5cd9ff;
+  outline: 2px solid var(--accent);
   outline-offset: -3px;
 }
 .lib-bar,
@@ -107,7 +106,7 @@
   font-size: 0.705em;
   text-transform: uppercase;
   letter-spacing: 0.15em;
-  color: #a9e4ff;
+  color: var(--muted);
 }
 .lib-columns span:first-child,
 .lib-row span:first-child {
@@ -147,23 +146,23 @@
   padding: 0 0.55em 0 0.3em;
   font-size: 0.705em;
   letter-spacing: 0.035em;
-  color: #bad4ff;
+  color: var(--muted);
 }
 .lib-type::after {
   content: '';
   width: 0.62em;
   height: 0.62em;
-  border: var(--line) solid rgb(190 215 255 / 0.45);
+  border: var(--lib-hairline);
   border-radius: 50%;
   box-sizing: border-box;
 }
 #library .lib-row:hover {
-  background: rgb(209 234 255 / 0.12);
+  background: var(--wash);
 }
 #library .lib-row[aria-pressed='true'],
 #library .lib-play {
   background: var(--ink);
-  color: var(--lib-blue);
+  color: var(--ground);
   font-weight: 600;
   border-color: var(--ink);
 }
@@ -186,12 +185,10 @@
   bottom: 10%;
   width: 0.72em;
   height: 2px;
-  background: #8dffe2;
-  box-shadow: 0 0 6px #8dffe2;
+  background: var(--accent);
 }
 .lib-row[aria-pressed='true'].has-save span:first-child::after {
   background: currentColor;
-  box-shadow: none;
 }
 .lib-status {
   display: grid;
@@ -214,6 +211,8 @@
 }
 #library .lib-play {
   display: flex;
+  background: var(--action);
+  color: var(--action-ink);
   justify-content: center;
   width: 100%;
   height: 100%;
@@ -221,7 +220,7 @@
   letter-spacing: inherit;
 }
 #library .lib-play:hover {
-  background: #bfdfff;
+  background: var(--action-hover);
 }
 .lib-play svg {
   width: 0.67em;
@@ -283,7 +282,7 @@
   font-size: 26px;
   letter-spacing: 0.025em;
   font-weight: 700;
-  fill: #071c54;
+  fill: var(--lib-slot, #071c54);
   stroke: currentColor;
   stroke-width: 0.68;
 }
@@ -389,7 +388,7 @@
   #library .lib-row {
     grid-template-columns: 14% 16% minmax(0, 1fr);
     border: none;
-    box-shadow: inset calc(-1 * var(--line)) calc(-1 * var(--line)) 0 rgb(195 220 255 / 0.35);
+    box-shadow: inset calc(-1 * var(--line)) calc(-1 * var(--line)) 0 var(--rule);
   }
   .lib-row span:first-child {
     border: none;
@@ -408,29 +407,37 @@
   }
 }
 
-[data-theme='light'] #library {
-  --lib-blue: #f6fcff;
-  --lib-hairline: var(--line) solid #17458760;
-}
-[data-theme='light'] #library :is(.lib-columns, .lib-row:not([aria-pressed='true']) .lib-type) {
-  color: #194876;
-}
-[data-theme='light'] #library .lib-type::after {
-  border-color: currentColor;
-}
-[data-theme='light'] #library .lib-row:not([aria-pressed='true']):hover {
-  background: #b9d9ff66;
-}
-[data-theme='light'] #library .lib-row:not([aria-pressed='true']).has-save span:first-child::after {
-  background: #127868;
-  box-shadow: none;
-}
-[data-theme='light'] #library .lib-play:hover {
-  background: #005fb2;
-}
-[data-theme='light'] .lib-guides path {
-  stroke: currentColor;
-}
-[data-theme='light'] .lib-model svg {
+[data-theme='light'] [data-palette='blueprint'] .lib-model svg {
   filter: invert(1) hue-rotate(180deg);
+}
+
+/* Match the exploded cartridge to the machine, including the separate PCB. */
+[data-palette='print'] #library {
+  --lib-side: var(--ground);
+  --lib-hatch: var(--muted);
+  --lib-high: #2d1c12;
+  --lib-mid: #170b07;
+  --lib-low: #0c0402;
+  --lib-contact: #ffe6bb;
+  --lib-shadow: #8e6840;
+  --lib-shine: #edc48b;
+  --lib-board: #190c07;
+  --lib-trace: #23150e;
+  --lib-chip: #100604;
+  --lib-slot: var(--ground);
+  --lib-bezel: #1a0f0a;
+}
+[data-theme='light'] [data-palette='print'] #library {
+  --lib-high: #fff7e6;
+  --lib-mid: #ffefce;
+  --lib-low: #f3dcba;
+  --lib-board: #e5390c;
+  --lib-trace: #f74c18;
+}
+[data-palette='print'] .lib-model svg {
+  color: var(--ink);
+}
+[data-palette='print'] .lib-lcd {
+  background: var(--glass);
+  box-shadow: 0 0 0 1px #ffdfae;
 }
