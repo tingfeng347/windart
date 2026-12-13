@@ -36,7 +36,7 @@
   </head>
   <body>
     <main>
-      <section id="arcade" class="blueprint" aria-label="Pocket Arcade" tabindex="0" hidden>
+      <section id="arcade" class="blueprint" data-palette="print" aria-label="Pocket Arcade" tabindex="0" hidden>
         <div id="stage">
           <svg class="wires" aria-hidden="true"><path /></svg>
           <canvas id="model" aria-hidden="true"></canvas>
@@ -64,6 +64,10 @@
                 <button data-action="device" data-label="devices">
                   <i data-icon="devices"></i><span data-text="devices"></span>
                 </button>
+              </div>
+              <div class="palette-picker" role="group" data-label="arcadePalette">
+                <button data-palette-choice="blueprint"><i aria-hidden="true"></i><span></span></button>
+                <button data-palette-choice="print"><i aria-hidden="true"></i><span></span></button>
               </div>
               <button data-action="toggleTheme"></button>
               <button class="lang-quick" data-action="language">
@@ -169,6 +173,9 @@
               <button data-action="library"><i data-icon="grid"></i><span data-text="library"></span></button>
               <button data-action="device"><i data-icon="devices"></i><span data-text="devices"></span></button>
               <button data-action="help"><i data-icon="help"></i><span data-text="help"></span></button>
+              <button data-palette-choice="blueprint" hidden>
+                <i aria-hidden="true"></i><span data-text="swapPalette"></span>
+              </button>
             </div>
           </div>
           <div class="tabs"></div>

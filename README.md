@@ -27,7 +27,7 @@ WindArt 收录了十五件浏览器互动作品。展开一块八层电路板，
 | [一日陶坊 · Kiln](https://tingfeng347.github.io/windart/?demo=kiln) | 三维制陶 | 拉坯、上釉、烧制，把器型导出为 STL 模型。 |
 | [微缩轨道城 · Rail Town](https://tingfeng347.github.io/windart/?demo=metro) | 轨道规划 | 接通小岛上的九座车站，看看乘客在哪儿换车。 |
 | [双面活字 · Fold Type](https://tingfeng347.github.io/windart/?demo=press) | 折纸排版 | 写下两句话，折好纸，从左右两侧各读一句。 |
-| [蓝图掌机 · Pocket Arcade](https://tingfeng347.github.io/windart/?demo=arcade) | 互动拆解 | 翻看电路板，装回掌机，从 12 款游戏里挑一款。 |
+| [蓝图掌机 · Pocket Arcade](https://tingfeng347.github.io/windart/?demo=arcade) | 互动拆解 | 切换朱砂、黑金或经典蓝图，装回掌机，玩 12 款游戏。 |
 | [家具店 · BAY](https://tingfeng347.github.io/windart/?demo=bay) | 家具设计 | 给货架加一列，换个饰面，再点亮台灯。 |
 | [冰淇淋店 · Fruup!](https://tingfeng347.github.io/windart/?demo=fruup) | 礼盒搭配 | 挑几种口味装成一盒冰棒，给收礼人留句话。 |
 

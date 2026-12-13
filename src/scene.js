@@ -64,13 +64,13 @@ function layout(w, h, vertical) {
   const scale = Math.min(w / 352, height / 414)
   return [
     [0.356, 0.184, 1.038],
-    [0.595, 0.212, 1.09],
-    [0.853, 0.263, 1.202],
-    [0.523, 0.663, 2.2],
+    [0.595, 0.19, 1.09],
+    [0.853, 0.244, 1.202],
+    [0.523, 0.683, 2.2],
   ].map(([x, y, s], i) => [
     w * x,
     top + y * height,
-    s * (i === 3 ? Math.min(w / 327, height / 500) : scale),
+    s * (i === 3 ? Math.min(w / 327, height / 515) : scale),
     i === 3 ? -15 : -18,
     i === 0 ? 212 : i === 3 ? 28 : 32,
   ])
@@ -92,7 +92,7 @@ function explodedRack(w, h, base, vertical) {
     [0.13, 0.266],
     [0.134, 0.312],
     [0.182, 0.405],
-    [0.855, 0.395],
+    [0.855, 0.441],
   ].map(([u, v], j) => {
     const z = offset[j][2]
     const dx = ((u * w - cx) / k - Math.sin(b) * z) / Math.cos(b)
@@ -267,14 +267,17 @@ export function createScene(root, onAction, label) {
       isPhone = mode === 'phone',
       screenOnly = isPC || isPhone
     const margin = vertical ? Math.max(110, h * 0.175) : 0
-    const assembledScale = Math.min((h - margin - 72) / 133, (w * (vertical ? 0.84 : 0.61)) / 77)
+    // Keep the top switches clear of the toolbar when the shell is upright.
+    const top = vertical ? 52 : Math.max(60, h * 0.084)
+    const bottom = vertical ? margin + 12 : Math.max(20, h * 0.035)
+    const assembledScale = Math.min((h - top - bottom) / 133, (w * (vertical ? 0.84 : 0.61)) / 77)
     const px = vertical
       ? w * 0.5
       : Math.max(
           w * 0.52,
           Math.min(w * 0.63, root.querySelector('.selector').offsetWidth + 54 + 38.5 * assembledScale),
         )
-    const py = (h - margin + 32) / 2
+    const py = (h + top - bottom) / 2
     const playScale = Math.min((h - (h < 480 && w > 485 ? 90 : 124)) / 133, (w - 36) / 77)
     for (let i = 0; i < 4; i++) {
       const adj = i === 2 ? -30.14 : 0
@@ -330,6 +333,7 @@ export function createScene(root, onAction, label) {
         dpr,
         scan: initial,
         paper: document.documentElement.dataset.theme === 'light',
+        engraving: root.dataset.palette === 'print',
       })
     wires.setAttribute('d', linePath(matrices, pack))
     wires.style.opacity = loose * initial * 0.88

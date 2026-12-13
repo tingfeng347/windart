@@ -1,0 +1,146 @@
+/* The two swatches choose a print process. The adjacent sun / moon chooses
+   its light or dark stock, just like the appearance switch in the gallery. */
+.palette-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+.palette-picker button {
+  position: relative;
+  gap: 0.55em;
+  padding: 0 5px;
+  white-space: nowrap;
+}
+.palette-picker button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  left: 4px;
+  right: 4px;
+  height: 2px;
+  background: currentColor;
+}
+[data-palette-choice] i {
+  width: 1.65em;
+  height: 1.13em;
+  transform: skew(-12deg);
+  background: linear-gradient(
+    90deg,
+    var(--chip1) 31%,
+    transparent 31% 35%,
+    var(--chip2) 35% 66%,
+    transparent 66% 70%,
+    var(--chip3) 70%
+  );
+  outline: 1px solid color-mix(in srgb, currentColor 42%, transparent);
+  outline-offset: 1px;
+}
+[data-palette-choice='print'] {
+  --chip1: #2a160d;
+  --chip2: #ffd79a;
+  --chip3: #ed3912;
+}
+[data-palette-choice='blueprint'] {
+  --chip1: #072568;
+  --chip2: #5186de;
+  --chip3: #e1f2ff;
+}
+@container (width < 1210px) {
+  .palette-picker span {
+    display: none;
+  }
+  .palette-picker {
+    gap: 2px;
+  }
+}
+@container (width < 500px) {
+  .lang-quick i {
+    display: none;
+  }
+  .portrait .wordmark span {
+    font-size: clamp(12px, 3.45cqw, 15px);
+    letter-spacing: 0.11em;
+    margin-left: 8px;
+    padding-left: 8px;
+  }
+  .plot-tools {
+    gap: 2px;
+  }
+  .plot-tools button {
+    min-width: 32px;
+  }
+  .palette-picker i {
+    width: 20px;
+    height: 14px;
+  }
+}
+@container (width < 420px) {
+  .wordmark i {
+    display: none;
+  }
+  .portrait .wordmark span {
+    font-size: clamp(12px, 3.6cqw, 15px);
+    border: none;
+    padding: 0;
+    margin: 0;
+    letter-spacing: 0.09em;
+  }
+}
+
+.blueprint[data-palette='print'] {
+  --ink: #ffdfae;
+  --minor: transparent;
+  --major: transparent;
+  --sheet: radial-gradient(ellipse at 50% 48%, #140805, #0a0202 86%);
+  --ground: #100604;
+  --muted: #dab88b;
+  --rule: #f6c88770;
+  --accent: #ff9b66;
+  --action: #b72a11;
+  --pressed: #ffe6bc24;
+  --wash: #ffdda613;
+  --frame: var(--ink);
+  --wire: var(--ink);
+  --panel: var(--ground);
+  --action-ink: #fff3db;
+  --action-hover: #982209;
+  --key-cap: var(--ground);
+  --key-shadow: var(--rule);
+  --bar-bg: var(--ground);
+  --glass: #271811;
+}
+[data-theme='light'] .blueprint[data-palette='print'] {
+  --ink: #2b2018;
+  --minor: #a9652210;
+  --major: #a9652215;
+  --sheet: radial-gradient(ellipse at 48% 42%, #fff4de, #ffedcd);
+  --ground: #fff0d4;
+  --muted: #68442c;
+  --rule: #4b2e1966;
+  --accent: #a52b0a;
+  --action: #c12b08;
+  --pressed: #ff622a52;
+  --wash: #d8480e12;
+}
+[data-palette='print'] .wires {
+  stroke-dasharray: 1 5;
+}
+[data-palette='print'] .cell-type {
+  font-weight: 600;
+}
+#arcade[data-palette='print'] button:focus-visible {
+  outline-color: var(--accent);
+}
+[data-palette='print']:is([data-mode='home'], [data-mode='handheld']) #lcd {
+  background: var(--glass);
+  box-shadow: 0 0 0 2px #ffdfae;
+}
+[data-palette='print']:is([data-mode='home'], [data-mode='handheld']) #lcd:hover {
+  box-shadow:
+    0 0 0 2px #ffdfae,
+    0 0 32px #ffb26447;
+}
+[data-palette='print'] #touch .ab button:not(.pressed) {
+  color: var(--action-ink);
+  background: var(--action);
+}

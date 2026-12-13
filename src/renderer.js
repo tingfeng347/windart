@@ -59,6 +59,7 @@ function upload(gl, { vertices, indices, lines, metadata }, print) {
       hovered: uniform('hovered'),
       progress: uniform('progress'),
       paper: uniform('paper'),
+      engraving: uniform('engraving'),
     }
   }
 
@@ -133,6 +134,7 @@ function upload(gl, { vertices, indices, lines, metadata }, print) {
     highlight = -1,
     scan = 1,
     paper,
+    engraving,
   }) {
     if (width <= 0 || height <= 0) return
     const w = Math.max(1, Math.round(width * dpr))
@@ -154,6 +156,7 @@ function upload(gl, { vertices, indices, lines, metadata }, print) {
       gl.uniform1i(pass.hovered, highlight)
       gl.uniform1f(pass.progress, scan)
       gl.uniform1i(pass.paper, paper ? 1 : 0)
+      gl.uniform1i(pass.engraving, engraving ? 1 : 0)
     }
 
     use(faces)
