@@ -666,9 +666,7 @@ export function createPost(host, language, go) {
     if (dialog.open) card()
   }
   setLanguage(language)
-  new ResizeObserver(() => {
-    if (art.clientWidth !== motion.width || art.clientHeight !== motion.height) update()
-  }).observe(host)
+  new ResizeObserver(() => update()).observe(host)
   if (incoming)
     requestAnimationFrame(() => {
       if (active) open()

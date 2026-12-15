@@ -154,13 +154,10 @@ export function createBay(host, language) {
       height: Math.max(38, right[1] - corner[1]) + 'px',
     })
   }
-  let flatWidth, flatHeight
   function drawFallback() {
     const W = scene.clientWidth,
       H = scene.clientHeight
     if (W < 1 || H < 1) return
-    flatWidth = W
-    flatHeight = H
     const scale = Math.min((W * 0.73) / c.w, (H - (H < 395 ? 75 : 120)) / c.h) * view.zoom
     const w = scale * c.w,
       h = scale * c.h,
@@ -515,34 +512,29 @@ export function createBay(host, language) {
     (x, y) => renderer?.hit(x, y),
     zoom,
   )
-  const watch = new ResizeObserver(() => {
-    if (scene.clientWidth !== flatWidth || scene.clientHeight !== flatHeight) drawFallback()
-  })
-  watch.observe(scene)
-  async function startCabinet() {
-    const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' })
-    if (!gl) throw new Error('WebGL 2 unavailable')
-    const { createCabinet } = await import('./cabinet.js')
-    renderer = createCabinet(canvas, bounds, toggle)
-    canvas.hidden = false
-    flat.hidden = true
-    optionList()
-    redraw(true)
-    host.dataset.renderer = 'webgl2'
-    watch.disconnect()
-  }
-  startCabinet().catch((error) => {
-    console.warn('Falling back to a furniture elevation', error)
-    renderer?.dispose()
-    renderer = null
-    failed = true
-    view.front = true
-    canvas.hidden = true
-    flat.hidden = false
-    host.dataset.renderer = 'fallback'
-    render()
-  })
+  new ResizeObserver(() => {
+    if (!renderer) drawFallback()
+  }).observe(scene)
   render()
+  import('./cabinet.js')
+    .then(({ createCabinet }) => {
+      renderer = createCabinet(canvas, bounds, toggle)
+      canvas.hidden = false
+      flat.hidden = true
+      host.dataset.renderer = 'webgl2'
+      render(true)
+    })
+    .catch((error) => {
+      console.warn('Falling back to a furniture elevation', error)
+      renderer?.dispose()
+      renderer = null
+      failed = true
+      view.front = true
+      canvas.hidden = true
+      flat.hidden = false
+      host.dataset.renderer = 'fallback'
+      render()
+    })
   return {
     setLanguage(value) {
       lang = value

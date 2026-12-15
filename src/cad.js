@@ -122,8 +122,7 @@ export function decodeCad(bytes) {
   const labels = take(lineCount * 4)
   for (let i = 0; i < lineCount; i++) {
     const label = i * 4
-    const dest = i * 16 + 12
-    for (let j = 0; j < 4; j++) lines[dest + j] = labels[label + j]
+    lines.set(labels.subarray(label, label + 4), i * 16 + 12)
   }
   return { metadata, vertices, indices, lines }
 }

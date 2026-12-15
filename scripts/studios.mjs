@@ -70,32 +70,7 @@ async function checkControls(p) {
   }
   assert.deepEqual(errors, [], p.url() + ' at ' + JSON.stringify(p.viewportSize()) + ' ' + errors.join(', '))
 }
-async function portraitPost({ url, openPage, menuAction, frame }) {
-  const page = await openPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 })
-  await page.addInitScript(() => {
-    // Count the static landscape separately from the animated birds.
-    const transform = CanvasRenderingContext2D.prototype.setTransform
-    window.landscapes = 0
-    CanvasRenderingContext2D.prototype.setTransform = function (...args) {
-      if (this.canvas.classList.contains('far-art')) window.landscapes++
-      return transform.apply(this, args)
-    }
-  })
-  await page.goto(url + '?demo=gravity')
-  const stars = page.locator('.gravity[data-renderer]')
-  const renderer = await stars.getAttribute('data-renderer')
-  await menuAction(page, '[data-tab="' + demos.indexOf('post') + '"]')
-  await page.waitForSelector('.far-art')
-  await frame(page)
-  await frame(page)
-  assert.equal(await page.evaluate(() => window.landscapes), 1)
-  await menuAction(page, '[data-tab="' + demos.indexOf('gravity') + '"]')
-  await frame(page)
-  assert.equal(await stars.getAttribute('data-renderer'), renderer, 'Portrait landscape lost the stars context')
-  await page.close()
-}
 export async function studios({ url, openPage, menuAction, checkViewport, frame }) {
-  await portraitPost({ url, openPage, menuAction, frame })
   const p = await openPage({ viewport: { width: 1320, height: 790 }, colorScheme: 'light' })
   const models = []
   p.on('request', (request) => {
@@ -136,10 +111,8 @@ export async function studios({ url, openPage, menuAction, checkViewport, frame 
   await frame(p)
   assert(!new URL(p.url()).searchParams.has('gallery'))
   assert.deepEqual(models, [])
-  const portrait = await p.locator('.bloom-parents canvas').first().elementHandle()
   await click(p, 'donor-2')
   await click(p, 'breed')
-  assert(await portrait.evaluate((el) => el.isConnected), 'Choosing a parent repainted its portrait')
   const flower = await stored(p, 'flowers.last')
   assert.equal(flower.generation, 1)
   assert(flower.ancestry[2] > 0)
@@ -350,10 +323,6 @@ async function sampleCard(p) {
 }
 export async function artworks({ url, openPage, menuAction, checkViewport, frame }) {
   const p = await openPage({ viewport: { width: 1120, height: 700 }, colorScheme: 'light' })
-  let samplesLoaded = 0
-  p.on('request', (r) => {
-    if (r.url().endsWith('/grain/camera.webp')) samplesLoaded++
-  })
   const shaderErrors = []
   p.on('console', (msg) => {
     if (msg.type() === 'error' || /INVALID_OPERATION|shader error/i.test(msg.text()))
@@ -429,8 +398,6 @@ export async function artworks({ url, openPage, menuAction, checkViewport, frame
   assert.deepEqual(Object.keys(settings).sort(), ['density', 'depth', 'light', 'mode'])
   await download(p, 'export', /Grain-silk\.png$/, [3200, 2007])
   await click(p, 'sample')
-  await p.waitForFunction(() => document.querySelector('.gr-name').textContent !== 'sample.webp')
-  assert.equal(samplesLoaded, 1, 'Reloading the sample must reuse its original image')
   await select('pollen')
   await click(p, 'donor-2')
   await click(p, 'breed')

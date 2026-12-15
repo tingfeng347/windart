@@ -18,12 +18,6 @@ uniform mat4 pose[58];
 flat out int layer;
 flat out int part;
 
-// Every triangle and both ends of a stroke belong to one layer. Clip
-// invisible layers before rasterizing the internal parts of a closed case.
-bool hiddenLayer() {
-  return visibility[layer] <= .001 || (progress < 1. && progress * 1.4 < .1 * float(layer));
-}
-
 vec4 project(vec3 point) {
   vec2 ndc = (point.xy / viewport.xy - 0.5) * vec2(2., -2.);
   float depth = 0.42 * (1.5 - float(layer)) - point.z * viewport.w;
@@ -91,10 +85,6 @@ void main() {
   part = int(codes.x);
   finishType = int(codes.y);
   layer = int(codes.z);
-  if (hiddenLayer()) {
-    gl_Position = vec4(2., 2., 2., 1.);
-    return;
-  }
   local = position / 200.;
   uv = atlas / 32768.;
   direction = mat3(pose[part]) * normal;
@@ -259,11 +249,12 @@ void main() {
 }
 `
 
-// Expand each CAD stroke to four corners in backing-pixel
+// One instance per CAD stroke. Expand to four corners in backing-pixel
 // space rather than using GL_LINES, whose minimum width varies by device.
 export const strokeVertex =
   vertex +
   `
+layout(location=0) in vec2 corner;
 layout(location=1) in vec3 endpointA;
 layout(location=2) in vec3 endpointB;
 layout(location=3) in uvec4 style;
@@ -272,13 +263,8 @@ out vec2 point;
 flat out vec3 stroke; // length, radius and strength in backing pixels
 
 void main() {
-  vec2 corner = vec2((gl_VertexID >> 1) & 1, (gl_VertexID & 1) * 2 - 1);
   part = int(style.x);
   layer = int(style.y);
-  if (hiddenLayer()) {
-    gl_Position = vec4(2., 2., 2., 1.);
-    return;
-  }
   mat4 transform = pose[part];
   vec3 a = (transform * vec4(endpointA / 200., 1.)).xyz;
   vec3 b = (transform * vec4(endpointB / 200., 1.)).xyz;

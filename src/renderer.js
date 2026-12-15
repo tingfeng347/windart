@@ -1,8 +1,15 @@
-import { decodeTexture, textureSource } from './texture.js'
 import { loadCad } from './cad.js'
+import { surfaceVertex, surfaceFragment, strokeVertex, strokeFragment } from './shaders.js'
 
 const CAD_FILE = './hardware/engineering.bin'
 const PRINT_FILE = './hardware/engraving.webp'
+
+async function loadPrint() {
+  const image = new Image()
+  image.src = PRINT_FILE
+  await image.decode()
+  return image
+}
 
 function compile(gl, vs, fs) {
   const program = gl.createProgram()
@@ -13,41 +20,26 @@ function compile(gl, vs, fs) {
     const shader = gl.createShader(type)
     gl.shaderSource(shader, source)
     gl.compileShader(shader)
-    gl.attachShader(program, shader)
+    const error = !gl.getShaderParameter(shader, gl.COMPILE_STATUS) && gl.getShaderInfoLog(shader)
+    if (!error) gl.attachShader(program, shader)
     gl.deleteShader(shader)
+    if (error) {
+      gl.deleteProgram(program)
+      throw new Error(error)
+    }
   }
   gl.linkProgram(program)
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    const logs = gl.getAttachedShaders(program)?.map((shader) => gl.getShaderInfoLog(shader)) ?? []
-    const error = [...logs, gl.getProgramInfoLog(program)].join('\n')
+    const error = gl.getProgramInfoLog(program)
     gl.deleteProgram(program)
     throw new Error(error)
   }
   return program
 }
 
-// Expand each stroke once into the same two triangles as a four-vertex
-// strip. A single indexed mesh avoids tens of thousands of tiny instances.
-function strokeMesh(lines) {
-  const records = new Uint32Array(lines.buffer, lines.byteOffset, lines.byteLength / 4)
-  const vertices = new Uint32Array(records.length * 4)
-  const indices = new Uint32Array((records.length / 4) * 6)
-  for (let i = 0, k = 0; i < records.length; i += 4) {
-    for (let corner = 0; corner < 4; corner++) {
-      const offset = (i + corner) * 4
-      for (let j = 0; j < 4; j++) vertices[offset + j] = records[i + j]
-    }
-    indices[k++] = i
-    indices[k++] = i + 1
-    indices[k++] = i + 2
-    indices[k++] = i + 2
-    indices[k++] = i + 1
-    indices[k++] = i + 3
-  }
-  return { vertices, indices }
-}
-
-function uploadModel(gl, { vertices, indices, lines, metadata }, shaders) {
+// Two draw calls for the entire assembly: indexed faces followed by
+// instanced strokes. Only the 58 transformation matrices change on drag.
+function upload(gl, { vertices, indices, lines, metadata }, print) {
   const cleanup = []
   function setup(vertex, fragment) {
     const program = compile(gl, vertex, fragment)
@@ -78,10 +70,11 @@ function uploadModel(gl, { vertices, indices, lines, metadata }, shaders) {
     cleanup.push(() => gl.deleteBuffer(vbo))
   }
 
-  function attribute(location, size, type, offset) {
+  function attribute(location, size, type, offset, instanced = false) {
     gl.enableVertexAttribArray(location)
     if (type === gl.UNSIGNED_BYTE) gl.vertexAttribIPointer(location, size, type, 16, offset)
-    else gl.vertexAttribPointer(location, size, type, false, 16, offset)
+    else gl.vertexAttribPointer(location, size, type, false, type === gl.FLOAT ? 8 : 16, offset)
+    if (instanced) gl.vertexAttribDivisor(location, 1)
   }
 
   function dispose() {
@@ -91,7 +84,7 @@ function uploadModel(gl, { vertices, indices, lines, metadata }, shaders) {
 
   let faces, edges
   try {
-    faces = setup(shaders.surfaceVertex, shaders.surfaceFragment)
+    faces = setup(surfaceVertex, surfaceFragment)
     buffer(vertices)
     buffer(indices, gl.ELEMENT_ARRAY_BUFFER)
     attribute(0, 3, gl.SHORT, 0)
@@ -99,25 +92,15 @@ function uploadModel(gl, { vertices, indices, lines, metadata }, shaders) {
     attribute(2, 3, gl.BYTE, 10)
     attribute(3, 3, gl.UNSIGNED_BYTE, 13)
 
-    edges = setup(shaders.strokeVertex, shaders.strokeFragment)
-    const strokes = strokeMesh(lines)
-    buffer(strokes.vertices)
-    buffer(strokes.indices, gl.ELEMENT_ARRAY_BUFFER)
-    attribute(1, 3, gl.SHORT, 0)
-    attribute(2, 3, gl.SHORT, 6)
-    attribute(3, 4, gl.UNSIGNED_BYTE, 12)
+    edges = setup(strokeVertex, strokeFragment)
+    buffer(new Float32Array([0, -1, 0, 1, 1, -1, 1, 1]))
+    attribute(0, 2, gl.FLOAT, 0)
+    buffer(lines)
+    attribute(1, 3, gl.SHORT, 0, true)
+    attribute(2, 3, gl.SHORT, 6, true)
+    attribute(3, 4, gl.UNSIGNED_BYTE, 12, true)
     gl.bindVertexArray(null)
 
-    gl.enable(gl.DEPTH_TEST)
-    gl.depthFunc(gl.LEQUAL)
-    gl.enable(gl.BLEND)
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-  } catch (error) {
-    dispose()
-    throw error
-  }
-
-  function uploadPrint(print) {
     const texture = gl.createTexture()
     cleanup.push(() => gl.deleteTexture(texture))
     gl.bindTexture(gl.TEXTURE_2D, texture)
@@ -132,6 +115,13 @@ function uploadModel(gl, { vertices, indices, lines, metadata }, shaders) {
       const available = gl.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT)
       gl.texParameterf(gl.TEXTURE_2D, anisotropy.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, available))
     }
+    gl.enable(gl.DEPTH_TEST)
+    gl.depthFunc(gl.LEQUAL)
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+  } catch (error) {
+    dispose()
+    throw error
   }
 
   const poses = new Float32Array(metadata.nodes.length * 16)
@@ -173,63 +163,20 @@ function uploadModel(gl, { vertices, indices, lines, metadata }, shaders) {
     gl.drawElements(gl.TRIANGLES, metadata.indices, gl.UNSIGNED_INT, 0)
     use(edges)
     gl.depthMask(false)
-    gl.drawElements(gl.TRIANGLES, metadata.ink * 6, gl.UNSIGNED_INT, 0)
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, metadata.ink)
     gl.depthMask(true)
     gl.bindVertexArray(null)
   }
-  return { uploadPrint, draw, dispose }
+  return { draw, dispose }
 }
 
-// Start the full-size artwork in parallel with the console UI. A missing
-// GPU should still let the game library and 2D projection load independently.
-export function startHardware(root) {
-  const start = performance.now()
-  const ready = createRenderer(root.querySelector('#model')).catch(async (error) => {
-    console.warn('Using the 2D blueprint projection', error)
-    const { createFallback } = await import('./fallback.js')
-    return createFallback(root.querySelector('#fallback'))
-  })
-  return { start, ready }
-}
-
-async function createRenderer(canvas) {
+export async function createRenderer(canvas) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' })
   if (!gl || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096) {
     throw new Error('WebGL 2 with 4096px textures is required for the CAD view')
   }
-  let generation = 0
-  // Keep CAD shaders out of the gallery bundle and fetch them alongside
-  // the two larger assets only after confirming WebGL support.
-  const shaders = import('./shaders.js')
-  const source = textureSource(PRINT_FILE)
-  const model = loadCad(CAD_FILE)
-  async function prepare() {
-    const token = generation
-    // Link the shaders and send the mesh to the GPU while the larger
-    // engraving is still downloading or decoding. Publish only a complete pair.
-    const projection = Promise.all([model, shaders]).then(([cad, programs]) => {
-      if (token === generation) return uploadModel(gl, cad, programs)
-    })
-    const texture = source.then((blob) => decodeTexture(blob, true))
-    let ready = false
-    try {
-      const [view, print] = await Promise.all([projection, texture])
-      if (token !== generation) return null
-      view.uploadPrint(print)
-      ready = true
-      return view
-    } finally {
-      // Either request can fail before its sibling resolves. Also retire
-      // work superseded by a second context loss or a disposal.
-      if (!ready) projection.then((view) => view?.dispose(), () => {})
-      texture.then(
-        (print) => print.close?.(),
-        () => {},
-      )
-    }
-  }
-  let gpu = await prepare()
-  const cad = await model
+  const [cad, print] = await Promise.all([loadCad(CAD_FILE), loadPrint()])
+  let gpu = upload(gl, cad, print)
   let lastFrame = null
   function draw(frame) {
     lastFrame = frame
@@ -237,23 +184,15 @@ async function createRenderer(canvas) {
   }
   function lost(event) {
     event.preventDefault()
-    generation++
     gpu = null
   }
-  async function restored() {
-    try {
-      const next = await prepare()
-      if (!next) return
-      gpu = next
-      if (lastFrame) draw(lastFrame)
-    } catch (error) {
-      console.warn('Could not restore the CAD view', error)
-    }
+  function restored() {
+    gpu = upload(gl, cad, print)
+    if (lastFrame) draw(lastFrame)
   }
   canvas.addEventListener('webglcontextlost', lost)
   canvas.addEventListener('webglcontextrestored', restored)
   function dispose() {
-    generation++
     canvas.removeEventListener('webglcontextlost', lost)
     canvas.removeEventListener('webglcontextrestored', restored)
     gpu?.dispose()
