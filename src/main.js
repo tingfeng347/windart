@@ -1,14 +1,11 @@
 import './style.css'
 import './arcade-palette.css'
 import { createMenu } from './menu.js'
-import { createScene } from './scene.js'
-import { games } from './games.js'
-import { createLibrary } from './library.js'
+import { startHardware } from './renderer.js'
 import { createGallery } from './gallery.js'
-import { inputs } from './input.js'
 import { icon } from './icons.js'
 import { translate } from './i18n.js'
-import { createSound, createSession, storage } from './session.js'
+import { createSound, storage } from './session.js'
 import { validSave } from './replay.js'
 import { createTheme } from './theme.js'
 
@@ -86,47 +83,56 @@ const workMenu = createMenu(menu, demos, t)
 const gallery = createGallery(showcase, go, () => act('language'))
 
 for (const el of $$('i[data-icon]')) el.innerHTML = icon(el.dataset.icon)
-const pad = (key) =>
-  `<button data-key="${key}" data-label="${key}">${key === 'a' || key === 'b' ? key.toUpperCase() : icon(key === 'left' ? 'left' : 'right')}</button>`
-$('#touch').innerHTML =
-  `<div class="pad">${['left', 'up', 'down', 'right'].map(pad).join('')}</div><div class="ab">${pad('b')}${pad('a')}</div>`
-
-const session = createSession(
-  canvas,
-  lang,
-  sound.beep,
-  (best) => ($('.best').textContent = t('best') + ' ' + best),
-)
-const scene = createScene(root, act, t)
+let games, session, scene, library, libraryDisplay, input, playerLoad, hardware
 const theme = createTheme(
   t,
   (dark) => {
-    scene.redraw()
+    scene?.redraw()
     gallery.setTheme()
     for (const page of pages.values()) page.instance?.setTheme?.(dark)
   },
-  scene.redraw,
+  () => scene?.redraw(),
 )
-const library = createLibrary($('#library'), {
-  games,
-  canResume: session.canResume,
-  onSelect: (index) => select(index),
-  onPlay: () => act('play'),
-  onBack: () => act('back'),
-  onSound: () => act('sound'),
-})
-$('.lib-sound').before($('.plot-head .demo-toggle').cloneNode(true))
-const libraryDisplay = library.canvas.getContext('2d')
-const input = inputs(
-  root,
-  () => visible() && !panel.open && !menu.open,
-  onKey,
-  (key, down) => {
-    scene.press(key, down)
-    $('#touch [data-key="' + key + '"]')?.classList.toggle('pressed', down)
-  },
-  () => toast(t('gamepad')),
-)
+
+// Start the model and cartridges in parallel only when the console opens.
+function startPlayer() {
+  if (playerLoad) return playerLoad
+  hardware ??= startHardware(root)
+  playerLoad = import('./player.js').then(mountPlayer, (error) => {
+    // Leave navigation available if a chunk is missing after a deployment.
+    console.warn('Could not load the game library', error)
+    playerLoad = null
+    if (!tab && !showcase.open) act('gallery')
+  })
+  return playerLoad
+}
+
+function mountPlayer({ createPlayer, createScene }) {
+  scene = createScene(root, act, t, hardware)
+  scene.setMode('home')
+  const pad = (key) =>
+    `<button data-key="${key}" data-label="${key}">${key === 'a' || key === 'b' ? key.toUpperCase() : icon(key === 'left' ? 'left' : 'right')}</button>`
+  $('#touch').innerHTML =
+    `<div class="pad">${['left', 'up', 'down', 'right'].map(pad).join('')}</div><div class="ab">${pad('b')}${pad('a')}</div>`
+  for (const el of $$('#touch [data-label]')) label(el, t(el.dataset.label))
+  const player = createPlayer(root, lang, sound.beep, {
+    act,
+    select,
+    onKey,
+    enabled: () => visible() && !panel.open && !menu.open,
+    connected: () => toast(t('gamepad')),
+    updateScore: (best) => ($('.best').textContent = t('best') + ' ' + best),
+    onPress(key, down) {
+      scene.press(key, down)
+      $('#touch [data-key="' + key + '"]')?.classList.toggle('pressed', down)
+    },
+  })
+  ;({ games, session, library, libraryDisplay, input } = player)
+  window.addEventListener('pagehide', session.save)
+  translatePlayer()
+  syncSurface()
+  syncVisibility()
+}
 
 function toast(message) {
   const el = $('#toast')
@@ -211,8 +217,12 @@ function translatePage() {
   gallery.setLanguage(lang)
   theme.refresh()
   workMenu.translate()
-  session.setLanguage(lang)
   syncFullscreen()
+  if (session) translatePlayer()
+  else updateTitle()
+}
+function translatePlayer() {
+  session.setLanguage(lang)
   scene.updateText()
   library.setLanguage(lang)
   presentation()
@@ -222,9 +232,10 @@ function updateTitle() {
 }
 // Keep the static console hidden until the initial URL or a user action selects it.
 function syncSurface() {
-  root.hidden = !!tab || showcase.open
+  if (!tab && !showcase.open && !playerLoad) startPlayer()
+  root.hidden = !!tab || showcase.open || !session
   $('#shop').hidden = !tab
-  $('#actions').hidden = !!tab
+  $('#actions').hidden = !!tab || !session
   theme.refresh()
   updateTitle()
 }
@@ -233,11 +244,12 @@ function switchTab(next, payload) {
   if (view === 'play' && !paused) togglePause()
   root.classList.remove('expanded')
   syncFullscreen()
-  input.clear()
+  input?.clear()
   tab = next
   workMenu.select(tab)
   syncSurface()
-  scene.show(!tab && view !== 'library')
+  schedulePlayer()
+  scene?.show(!tab && view !== 'library')
   const url = new URL(location.href)
   if (url.hash.startsWith('#letter=') && demos[tab].slug !== 'post') url.hash = ''
   if (url.hash.startsWith('#model=') && demos[tab].slug !== 'astra') url.hash = ''
@@ -424,6 +436,8 @@ async function share() {
 async function receive() {
   const token = location.hash.match(/^#join=([a-zA-Z0-9_-]{32})$/)?.[1]
   if (!token) return
+  await startPlayer()
+  if (!session) return
   // Once the handoff has been consumed, reloading should still open the arcade.
   const url = new URL(location.href)
   url.hash = ''
@@ -473,7 +487,7 @@ async function fullscreen() {
 function act(action, arg) {
   switch (action) {
     case 'demos':
-      input.clear()
+      input?.clear()
       menu.showModal()
       if (demos[tab].pauseOnMenu) pages.get(tab)?.instance?.setActive(false)
       menu.querySelector('[aria-current]').focus()
@@ -482,10 +496,10 @@ function act(action, arg) {
       menu.close()
       break
     case 'gallery':
-      input.clear()
+      input?.clear()
       gallery.show(lang)
       syncSurface()
-      scene.show(false)
+      scene?.show(false)
       pages.get(tab)?.instance?.setActive?.(false)
       break
     case 'toggleTheme':
@@ -659,7 +673,8 @@ for (const event of ['keydown', 'pointerdown'])
   )
 function syncVisibility() {
   if (document.hidden && view === 'play' && !paused) togglePause()
-  scene.show(visible() && view !== 'library')
+  schedulePlayer()
+  scene?.show(visible() && view !== 'library')
   pages.get(tab)?.instance?.setActive?.(pageActive())
   last = performance.now()
 }
@@ -673,14 +688,19 @@ showcase.addEventListener('close', () => {
   if (url.href !== location.href) history.replaceState(history.state, '', url)
   syncVisibility()
 })
-window.addEventListener('pagehide', session.save)
 if (!githubPages) window.addEventListener('hashchange', receive)
-let savedAt = 0
+let savedAt = 0,
+  gameFrame = 0
+function schedulePlayer() {
+  if (session && visible() && !gameFrame) gameFrame = requestAnimationFrame(loop)
+}
 function loop(now) {
-  requestAnimationFrame(loop)
+  gameFrame = 0
+  if (!visible()) return
+  schedulePlayer()
   const elapsed = last ? Math.max(0, (now - last) / 1000) : 0
   last = now
-  if (!visible() || panel.open || menu.open) return
+  if (panel.open || menu.open) return
   input.poll()
   if (paused) return
   const drawn = session.advance(elapsed, input.sample)
@@ -693,13 +713,6 @@ function loop(now) {
     savedAt = now
   }
 }
-const remembered = storage.get('lastGame', 0)
-const requestedGame = games.findIndex(
-  ({ title }) => title.toLowerCase().replaceAll(' ', '-') === startParams.get('game'),
-)
-const lastGame = Number.isInteger(remembered) && remembered >= 0 && remembered < games.length ? remembered : 0
-session.set(requestedGame >= 0 ? requestedGame : lastGame)
-scene.setMode('home')
 translatePage()
 // A catalogue link selects the cartridge without starting its clock or
 // overriding a saved run. A one-time transfer always takes precedence.
@@ -713,4 +726,3 @@ if (location.hash.startsWith('#join=')) {
   if (!letter && (startParams.has('gallery') || galleryHome)) act('gallery')
 }
 if (!tab && !showcase.open) syncSurface()
-requestAnimationFrame(loop)

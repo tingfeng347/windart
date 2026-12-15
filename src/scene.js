@@ -1,6 +1,3 @@
-import { createRenderer } from './renderer.js'
-import { createFallback } from './fallback.js'
-
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x))
 const mix = (a, b, t) => a + (b - a) * t
 const blend = (a, b, t) => a.map((v, i) => mix(v, b[i], t))
@@ -124,9 +121,8 @@ function linePath(m, pack) {
   return path.join('')
 }
 
-export function createScene(root, onAction, label) {
-  const model = root.querySelector('#model'),
-    lcd = root.querySelector('#lcd')
+export function createScene(root, onAction, label, { start, ready }) {
+  const lcd = root.querySelector('#lcd')
   const hits = root.querySelector('#hits'),
     wires = root.querySelector('.wires path')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -208,8 +204,7 @@ export function createScene(root, onAction, label) {
   let drag = null,
     yaw = 0,
     pitch = 0,
-    initial = 0,
-    start = 0
+    initial = 0
   const target = {
     pack: 0,
     turn: 0,
@@ -245,8 +240,9 @@ export function createScene(root, onAction, label) {
     if (!w || !h || !active) return
     const dt = clamp((now - last) / 1000, 0, 0.05)
     last = now
-    if (!start) start = now
-    initial = reduced.matches ? 1 : clamp((now - start) / 790)
+    // Count loading toward the entrance sweep. A slow download should
+    // reveal the complete model immediately, without an extra blank pass.
+    initial = reduced.matches ? 1 : clamp((performance.now() - start) / 500)
     for (const name in current) {
       const gap = target[name] - current[name]
       if (reduced.matches || Math.abs(gap) < 0.0004) current[name] = target[name]
@@ -508,22 +504,11 @@ export function createScene(root, onAction, label) {
     request()
   }
   updateText()
-  // The startup route is selected synchronously. A direct studio or gallery
-  // visit should never allocate the arcade GPU buffers or fetch its CAD file.
-  let started = false
-  async function prepare() {
-    if (!active || started) return
-    started = true
-    try {
-      renderer = await createRenderer(model)
-    } catch (error) {
-      console.warn('Using the 2D blueprint projection', error)
-      renderer = await createFallback(root.querySelector('#fallback'))
-    }
+  ready.then((view) => {
+    renderer = view
     root.dataset.renderer = renderer.kind || 'webgl2'
     request()
-  }
-  queueMicrotask(prepare)
+  })
   return {
     get part() {
       return part
@@ -557,11 +542,7 @@ export function createScene(root, onAction, label) {
     },
     show(value) {
       active = value
-      if (active) {
-        prepare()
-        resize()
-        request()
-      }
+      if (active) resize()
     },
     press(key, down) {
       const id = physical[key]

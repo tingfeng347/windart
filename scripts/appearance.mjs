@@ -42,6 +42,58 @@ async function firstPaint({ openPage, frame, url }) {
   await p.close()
 }
 
+// Exercise normal motion as the rest of the suite uses reduced motion.
+// Test work submitted, not a wall-clock limit that varies between GPUs.
+export async function arcadeStartup({ openPage, url }) {
+  const p = await openPage({ reducedMotion: 'no-preference', viewport: { width: 1280, height: 800 } })
+  const hardware = []
+  p.on('request', (r) => {
+    if (r.url().includes('/hardware/')) hardware.push(new URL(r.url()).pathname)
+  })
+  await p.addInitScript(() => {
+    const context = HTMLCanvasElement.prototype.getContext
+    window.cartridges = 0
+    HTMLCanvasElement.prototype.getContext = function (...args) {
+      if (this.id === 'game') window.cartridges++
+      return context.apply(this, args)
+    }
+    window.scans = []
+    window.atlases = []
+    const gl = window.WebGL2RenderingContext?.prototype
+    if (!gl) return
+    const upload = gl.texImage2D
+    gl.texImage2D = function (...args) {
+      if (this.canvas.id === 'model') {
+        const image = args.at(-1)
+        window.atlases.push([image.width, image.height])
+      }
+      return upload.apply(this, args)
+    }
+    const uniform = gl.uniform1f
+    gl.uniform1f = function (slot, value) {
+      if (this.canvas.id === 'model') window.scans.push(value)
+      return uniform.call(this, slot, value)
+    }
+  })
+  await p.goto(url)
+  await p.waitForSelector('#gallery[open]')
+  assert.deepEqual(hardware, [], 'Gallery should not load the arcade model')
+  assert.equal(await p.evaluate(() => window.cartridges), 0, 'Gallery initialized a hidden cartridge')
+  assert.equal(await p.locator('#library canvas').count(), 0)
+  await p.click('[data-project=arcade]')
+  const arcade = await p.waitForSelector('#arcade[data-renderer]')
+  if (hardware.includes('/hardware/engineering.bin')) {
+    assert.equal(await arcade.getAttribute('data-renderer'), 'webgl2')
+    await p.waitForFunction(() => window.scans.includes(1))
+    const scans = await p.evaluate(() => window.scans)
+    assert(scans[0] > 0, 'The first CAD pass must not be fully discarded by the scan')
+    assert.deepEqual(await p.evaluate(() => window.atlases), [[4096, 4096]])
+    assert.deepEqual(hardware.sort(), ['/hardware/engineering.bin', '/hardware/engraving.webp'])
+    assert.deepEqual(await p.locator('#model').evaluate((c) => [c.width, c.height]), [2112, 1320])
+  }
+  await p.close()
+}
+
 // Inspect the composited screen. A CSS filter or cover can change what the
 // player sees even when the source canvas still has exactly the same pixels.
 export async function arcadeScreens({ openPage, menuAction, frame, url }) {
