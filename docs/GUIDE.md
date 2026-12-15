@@ -108,7 +108,7 @@ npm run lan
   <img src="../public/previews/arcade.zh.webp" alt="掌机分解图和正在运行的彩色游戏预览">
 </picture>
 
-[朱砂](../public/previews/arcade.zh.webp) · [黑金](../public/previews/arcade.zh.dark.webp) · [经典蓝图](blueprint.png)
+[朱砂](arcade-vermilion.webp) · [黑金](arcade-gilt.webp) · [经典蓝图](blueprint.png)
 
 先用左右箭头选卡带，或点击名称进入[游戏库预览](library.png)。点击屏幕、A 键或“开始”进入游戏。支持拖动查看掌机、滚轮组装和拆开、点零件看分层结构。四个主要组件都可翻转或拆分。桌面上还有跟随模型的部件标注。
 

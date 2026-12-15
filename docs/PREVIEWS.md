@@ -114,7 +114,7 @@
 
 ## 蓝图掌机
 
-[在线体验](https://tingfeng347.github.io/windart/?demo=arcade) · [朱砂](../public/previews/arcade.zh.webp) · [黑金](../public/previews/arcade.zh.dark.webp) · [经典蓝图](blueprint.png) · [12 款游戏](games.png) · [手机画面](mobile.png) · [源码](../src/scene.js)
+[在线体验](https://tingfeng347.github.io/windart/?demo=arcade) · [朱砂](arcade-vermilion.webp) · [黑金](arcade-gilt.webp) · [经典蓝图](blueprint.png) · [12 款游戏](games.png) · [手机画面](mobile.png) · [源码](../src/scene.js)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../public/previews/arcade.zh.dark.webp">

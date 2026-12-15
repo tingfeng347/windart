@@ -38,11 +38,15 @@ try {
       reducedMotion: 'reduce',
       colorScheme: 'light',
     })
+    if (slug === 'arcade')
+      await p.addInitScript(() => localStorage.setItem('pocket.arcade.palette', JSON.stringify('blueprint')))
     const cdp = await p.context().newCDPSession(p)
     for (const lang of ['zh', 'en']) {
       const view = slug === 'astra' ? '#model=pcb&view=layers' : ''
       await p.goto('http://127.0.0.1:' + server.address().port + '/?demo=' + slug + '&lang=' + lang + view)
-      await p.waitForSelector(slug === 'arcade' ? '#arcade[data-renderer]' : '#shop .shop-page')
+      await p.waitForSelector(
+        slug === 'arcade' ? '#arcade[data-renderer][data-palette=blueprint]' : '#shop .shop-page',
+      )
       // Palmline's recovery screen uses the existing cover. Never capture it
       // (or Astra's fallback video) as the next model preview.
       if (slug === 'astra' || slug === 'palmline')
