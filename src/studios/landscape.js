@@ -271,7 +271,21 @@ function fir(c, x, y, h, ink, rng, close = false) {
     }
     if (side === 1) tree.push([x + h * 0.014, y], [x - h * 0.014, y])
   }
-  poly(c, tree, ink)
+  const scale = c.canvas.height / 1000
+  if (typeof ink === 'string' || c.canvas.width >= c.canvas.height || scale >= 1 || h * scale >= tiers) {
+    poly(c, tree, ink)
+    return
+  }
+  // When shrinking a portrait below the native sheet size, a gradient fir
+  // with subpixel tiers can knock out Skia's GPU context. Retain its entire
+  // outline as a clip. Full-size prints keep their original antialiasing.
+  c.save()
+  c.beginPath()
+  for (const [u, v] of tree) c.lineTo(u, v)
+  c.closePath()
+  c.clip()
+  rect(c, x - h, y - 2 * h, 2 * h, 3 * h, ink)
+  c.restore()
 }
 function woods(c, line, p, start, end, rng, close = false) {
   for (let i = 0; i < line.length;) {
