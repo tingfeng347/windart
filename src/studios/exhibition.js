@@ -304,6 +304,7 @@ export function exhibition(canvas, state) {
     dust = motes()
   const finish = uniform(0)
   scene.add(room, art, plinth, dust)
+  renderer?.compile(scene, camera)
   let upright, pieces, target, shards, light, score
   let lastYaw = NaN,
     lastTilt = NaN

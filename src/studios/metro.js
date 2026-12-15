@@ -83,14 +83,16 @@ export function createMetro(host, language) {
     last = 0
     if (active && playing && !dialog.open) frame = requestAnimationFrame(loop)
   }
-  function resize() {
+  function resize(onlyIfChanged = false) {
     if (!active || !map.clientWidth) return
     const w = map.clientWidth,
       h = map.clientHeight
     const ratio = Math.min(Math.max(1.3, devicePixelRatio || 1), 2.5, Math.sqrt(3950000 / (w * h)))
-    const top = get('.rt-top').getBoundingClientRect().bottom - map.getBoundingClientRect().top
-    const bottom = map.getBoundingClientRect().bottom - get('.rt-bottom').getBoundingClientRect().top
-    view = townView(w, h, top + 3, bottom + 3)
+    const bounds = map.getBoundingClientRect()
+    const top = get('.rt-top').getBoundingClientRect().bottom - bounds.top + 3
+    const bottom = bounds.bottom - get('.rt-bottom').getBoundingClientRect().top + 3
+    if (onlyIfChanged && view?.w === w && view.h === h && view.top === top && view.bottom === bottom) return
+    view = townView(w, h, top, bottom)
     for (const layer of [canvas, terrain, skyline]) {
       layer.width = Math.round(w * ratio)
       layer.height = Math.round(h * ratio)
@@ -303,7 +305,7 @@ export function createMetro(host, language) {
     paint()
   })
   setLanguage(language)
-  const observer = new ResizeObserver(resize)
+  const observer = new ResizeObserver(() => resize(true))
   for (const el of [host, get('.rt-top'), get('.rt-bottom')]) observer.observe(el)
   return {
     setLanguage,

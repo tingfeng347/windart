@@ -126,15 +126,21 @@ export function createPollen(host, language, go) {
     )
     get('.bloom-caption').innerHTML = icon('flip') + ' ' + tr('拖动花朵旋转', 'Drag the flower to turn')
   }
+  // The parent portraits are independent of language and the current cross.
+  const portraits = []
   function lab() {
     get('.bloom-lab').innerHTML = `
       <div class="bloom-label">${tr('选择花粉', 'Choose pollen')} <span></span>${button('parent', '', tr('查看所选原种', 'View selected parent'), tr('查看原种', 'View parent'))}</div>
-      <div class="bloom-parents">${species.map((s, i) => `<button data-control="donor-${i}" aria-pressed="${donor === i}" aria-label="${s[host.lang]}" title="${s[host.lang]}"><canvas></canvas></button>`).join('')}</div>
+      <div class="bloom-parents">${species.map((s, i) => `<button data-control="donor-${i}" aria-pressed="${donor === i}" aria-label="${s[host.lang]}" title="${s[host.lang]}"></button>`).join('')}</div>
       <div class="bloom-buttons">${button('breed', 'flower', tr('与' + donorName() + '杂交', 'Cross with ' + donorName()), tr('与' + donorName() + '杂交', 'Cross with ' + donorName()))}${dot('undo', 'undo', tr('退回上一朵', 'Previous specimen'))}</div>`
     get('[data-control=undo]').disabled = !history.length
-    get('.bloom-parents')
-      .querySelectorAll('canvas')
-      .forEach((el, i) => thumbnail(el, origin(i)))
+    get('.bloom-parents').querySelectorAll('button').forEach((el, i) => {
+      if (!portraits[i]) {
+        portraits[i] = document.createElement('canvas')
+        thumbnail(portraits[i], origin(i))
+      }
+      el.append(portraits[i])
+    })
   }
   function season() {
     get('.bloom-season').innerHTML = `
@@ -361,7 +367,6 @@ export function createPollen(host, language, go) {
     })
   }
   const observe = new ResizeObserver(resize)
-  setLanguage(language)
   function fallback() {
     const replacement = canvas.cloneNode(false)
     canvas.replaceWith(replacement)
@@ -372,24 +377,24 @@ export function createPollen(host, language, go) {
     attach()
     resize()
   }
-  import('./botanical.js')
-    .then(({ createPlant }) => {
-      if (!canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' })) {
-        fallback()
-        return
-      }
-      plant = createPlant(canvas)
-      plant.setFlower(flower)
-      host.dataset.renderer = 'webgl2'
-      canvas.addEventListener('webglcontextlost', fallback, { once: true })
-      attach()
-      resize()
-      bloom()
-    })
-    .catch((e) => {
-      console.warn('Using the illustrated specimen', e)
-      fallback()
-    })
+  async function startPlant() {
+    const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' })
+    if (!gl) return fallback()
+    const { createPlant } = await import('./botanical.js')
+    plant = createPlant(canvas)
+    plant.setFlower(flower)
+    host.dataset.renderer = 'webgl2'
+    canvas.addEventListener('webglcontextlost', fallback, { once: true })
+    attach()
+    resize()
+    bloom()
+  }
+  // Start loading the plant before drawing the illustrated parent buttons.
+  startPlant().catch((e) => {
+    console.warn('Using the illustrated specimen', e)
+    fallback()
+  })
+  setLanguage(language)
   observe.observe(host)
   return {
     setLanguage,
