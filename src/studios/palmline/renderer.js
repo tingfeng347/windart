@@ -76,7 +76,8 @@ function compile(gl, vertex, fragment) {
   }
   gl.useProgram(program)
   const uniforms = {}
-  for (let index = 0; index < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); index++) {
+  const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS)
+  for (let index = 0; index < count; index++) {
     const { name } = gl.getActiveUniform(program, index)
     uniforms[name] = gl.getUniformLocation(program, name)
     if (textureNames.includes(name)) gl.uniform1i(uniforms[name], textureNames.indexOf(name))
@@ -129,14 +130,13 @@ export class Renderer {
 
   async init() {
     const gl = this.gl
-    const art = loadArt()
+    const art = loadArt((slot, image) => this.uploadTexture(slot, image))
     this.scene = compile(gl, meshVertex, meshFragment)
     this.depth = compile(gl, meshVertex, depthFragment)
     this.sky = compile(gl, quadVertex, skyFragment)
     this.post = compile(gl, quadVertex, postFragment)
     this.capture = compile(gl, meshVertex, captureFragment)
-    const images = await art
-    images.forEach((image, index) => this.uploadTexture(index, image))
+    await art
     this.shadowFbo = gl.createFramebuffer()
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFbo)
     this.attachment(9, this.shadowSize, this.shadowSize, true, true)

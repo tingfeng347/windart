@@ -2,6 +2,7 @@ import { demoButton, label, within } from '../common.js'
 import { translate } from '../../i18n.js'
 import { isDark } from '../../theme.js'
 import { Renderer } from './renderer.js'
+import { loadSignFonts } from './textures.js'
 import { makeWorld, buildStreets } from './city.js'
 import { buildArchitecture } from './architecture.js'
 import { buildCoast } from './coast.js'
@@ -110,22 +111,31 @@ export function createPalmline(host, language) {
     host.dataset.renderer = 'fallback'
     message(zh, en)
   }
+  async function buildCity() {
+    // Signs are rasterized during construction, so the typefaces must be
+    // ready. Street geometry does not depend on the road and sky images.
+    await loadSignFonts()
+    if (host.dataset.renderer === 'fallback') return
+    const world = makeWorld()
+    message('正在铺设棕榈大道', 'Building Palm Avenue')
+    await nextFrame()
+    renderer.scenery(buildStreets, world, false)
+    renderer.scenery(buildArchitecture, world)
+    await nextFrame()
+    if (host.dataset.renderer === 'fallback') return
+    message('正在准备海岸与车流', 'Bringing the coast to life')
+    renderer.scenery(buildCoast, world)
+    renderer.scenery(buildFurniture, world)
+    renderer.uploadTexture(8, renderer.atlas.context.canvas)
+    actors = new Actors(renderer)
+    return world
+  }
   async function start() {
     started = true
     try {
       renderer = new Renderer(canvas)
-      await renderer.init()
-      const world = makeWorld()
-      message('正在铺设棕榈大道', 'Building Palm Avenue')
-      await nextFrame()
-      renderer.scenery(buildStreets, world, false)
-      renderer.scenery(buildArchitecture, world)
-      await nextFrame()
-      message('正在准备海岸与车流', 'Bringing the coast to life')
-      renderer.scenery(buildCoast, world)
-      renderer.scenery(buildFurniture, world)
-      renderer.uploadTexture(8, renderer.atlas.context.canvas)
-      actors = new Actors(renderer)
+      const [world] = await Promise.all([buildCity(), renderer.init()])
+      if (host.dataset.renderer === 'fallback') return
       game = new Game(world, new GameAudio())
       setTheme(isDark())
       hud = new Hud(host, game, renderer, updateActivity)
