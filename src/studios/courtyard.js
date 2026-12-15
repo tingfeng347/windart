@@ -31,6 +31,7 @@ function sheet(canvas) {
 
 export function courtyard(canvas) {
   const renderer = graphics(canvas)
+  const sky = mountains()
   let garden,
     tree,
     pads,
@@ -57,7 +58,7 @@ export function courtyard(canvas) {
     touchPoint: uniform(new Vector2(0.5, 0.75)),
     age: uniform(100),
     flowerLight: uniform(new Vector3()),
-    hills: uniform(null),
+    hills: uniform(sheet(sky)),
     bank: uniform(null),
     branch: uniform(null),
     lotus: uniform(null),
@@ -93,16 +94,10 @@ export function courtyard(canvas) {
     desk.rotation.x = -Math.PI / 2
     desk.position.set(0, -1.734, 9)
     scene.add(wash, desk, fretwork(U), table, slip.group, light, room)
-    // Start linking the room materials while the CPU paints the landscape.
-    renderer.compile(scene, camera)
   }
-  const sky = mountains()
-  if (renderer) U.hills.value = sheet(sky)
-
   function seasonChange(n) {
     season = n
     garden = bank(n)
-    renderer?.getContext().flush()
     tree = canopy(n)
     if (n === 1 && !pads) {
       pads = lilyPads()

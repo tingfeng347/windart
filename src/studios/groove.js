@@ -96,10 +96,8 @@ export function createGroove(host, language, go) {
     if (history.length > 64) history.shift()
     get('[data-control=undo]').disabled = false
   }
-  let recordWidth = 0
   function draw() {
     if (!active || !record.clientWidth) return
-    recordWidth = record.clientWidth
     vinyl(record, beat)
     showStep(step, fraction, null)
   }
@@ -313,9 +311,7 @@ export function createGroove(host, language, go) {
   })
   host.addEventListener('change', () => (adjusting = false))
   setLanguage(language)
-  new ResizeObserver(() => {
-    if (record.clientWidth !== recordWidth) draw()
-  }).observe(record)
+  new ResizeObserver(draw).observe(record)
   document.fonts.ready.then(draw)
   return {
     setLanguage,

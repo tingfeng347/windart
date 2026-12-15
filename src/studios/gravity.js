@@ -83,14 +83,12 @@ export function createGravity(host, language) {
     const portrait = w / h < 0.91
     const unit = portrait ? Math.min(w * 0.5, h * 0.26) : Math.min(w * 0.322, h * 0.485)
     const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3550000 / (w * h)))
-    if (view?.w !== w || view.h !== h || view.dpr !== dpr) {
-      view = { w, h, dpr, unit, portrait }
-      for (const canvas of [bg, sky, fg]) {
-        canvas.width = Math.round(w * dpr)
-        canvas.height = Math.round(h * dpr)
-      }
-      drawUniverse(bg)
+    view = { w, h, dpr, unit, portrait }
+    for (const canvas of [bg, sky, fg]) {
+      canvas.width = Math.round(w * dpr)
+      canvas.height = Math.round(h * dpr)
     }
+    drawUniverse(bg)
     paint()
   }
   function transport() {
@@ -266,9 +264,7 @@ export function createGravity(host, language) {
   })
   restart(0)
   setLanguage(language)
-  new ResizeObserver(() => {
-    if (fg.clientWidth !== view?.w || fg.clientHeight !== view?.h) resize()
-  }).observe(host)
+  new ResizeObserver(resize).observe(host)
   return {
     setLanguage,
     setActive(on) {

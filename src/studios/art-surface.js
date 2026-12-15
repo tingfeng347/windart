@@ -15,9 +15,7 @@ export function surface(canvas, renderer, draw, { pixels = 3200000, fps = 30 } =
     last = 0,
     dirty = true,
     lost = false,
-    clock = 0,
-    cssWidth = 0,
-    cssHeight = 0
+    clock = 0
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   function paint(width, height, dt = 0, print = false) {
     if (canvas.width !== width || canvas.height !== height) {
@@ -35,8 +33,6 @@ export function surface(canvas, renderer, draw, { pixels = 3200000, fps = 30 } =
     if (!dirty && now - last < 1000 / fps - 1) return schedule()
     const w = canvas.clientWidth,
       h = canvas.clientHeight
-    cssWidth = w
-    cssHeight = h
     const ratio = Math.min(2, Math.max(devicePixelRatio, 1.2), Math.sqrt(pixels / (w * h)))
     const dt = last ? Math.min((now - last) / 1000, 0.08) : 0
     last = now
@@ -82,10 +78,7 @@ export function surface(canvas, renderer, draw, { pixels = 3200000, fps = 30 } =
     lost = false
     redraw()
   })
-  // The observer can deliver its initial size just after the first paint.
-  new ResizeObserver(() => {
-    if (canvas.clientWidth !== cssWidth || canvas.clientHeight !== cssHeight) redraw()
-  }).observe(canvas)
+  new ResizeObserver(redraw).observe(canvas)
   motion.addEventListener('change', redraw)
   return { setActive, redraw, capture }
 }

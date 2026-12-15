@@ -404,8 +404,8 @@ export function createCabinet(canvas, onBounds, onToggle) {
     if (w !== W || h !== H) {
       W = w
       H = h
-      const dpr = Math.min(2.5, devicePixelRatio || 1, Math.sqrt(4200000 / (W * H)))
-      renderer.setDrawingBufferSize(w, h, dpr)
+      renderer.setPixelRatio(Math.min(2.5, devicePixelRatio || 1, Math.sqrt(4200000 / (W * H))))
+      renderer.setSize(w, h, false)
     }
     const narrow = W < 565 || H < 385
     // Reserve room for the projected width guide above the bottom toolbar.
@@ -455,7 +455,6 @@ export function createCabinet(canvas, onBounds, onToggle) {
       }
       model = makeCabinet(c, view)
       scene.add(model.furniture)
-      if (!camera) renderer.compile(scene, perspective)
       floor.position.y = -c.h / 2 - 0.05
     }
     model.accessories.visible = view.decor
@@ -471,9 +470,7 @@ export function createCabinet(canvas, onBounds, onToggle) {
     onToggle(model.doors.includes(first.object.parent) ? 'open' : 'lit')
   }
   canvas.addEventListener('webglcontextrestored', request)
-  const watch = new ResizeObserver(() => {
-    if (canvas.clientWidth !== W || canvas.clientHeight !== H) request()
-  })
+  const watch = new ResizeObserver(request)
   watch.observe(canvas)
   return {
     update,

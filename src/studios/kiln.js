@@ -379,9 +379,7 @@ export function createKiln(host, language, go) {
     save()
   })
   setLanguage(language)
-  new ResizeObserver(() => {
-    if (canvas.clientWidth !== view?.w || canvas.clientHeight !== view?.h) resize()
-  }).observe(area)
+  new ResizeObserver(resize).observe(area)
   return {
     setLanguage,
     setActive(on) {

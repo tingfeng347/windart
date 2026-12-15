@@ -1,36 +1,54 @@
 import * as T from 'three'
 import { clamp, lightStudio, point, rad } from './materials.js'
-import { icon, gestures } from './controls.js'
+import { icon, gestures, makeControls } from './controls.js'
 import { modelText, descriptions } from './labels.js'
 import { choice, label } from '../common.js'
 import { clearNotes, drawNotes } from './annotations.js'
 import { createBracket } from './bracket.js'
 import { createBoard } from './board.js'
 import { createFlex } from './flex.js'
-import { canvasRenderer } from './canvas.js'
 
-export const factories = {
+const factories = {
   'technical-drawing': createBracket,
   'pcb-routing': createBoard,
   'flexible-circuit': createFlex,
 }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
-export function createViewer(ui, language, rendererChanged, saveView) {
+export function createViewer(root, language, fallback, saveView) {
   let lang = language,
     tr = choice(lang),
     sceneKey,
     file
   const translate = (name) => modelText(lang, name)
-  const { root, canvas } = ui
-  let renderer, light
+  const ui = makeControls(root)
+  const context = ui.canvas.getContext('webgl2', {
+    antialias: true,
+    alpha: true,
+    stencil: true,
+    powerPreference: 'high-performance',
+  })
+  if (!context) throw new Error('WebGL 2 unavailable')
+  const renderer = new T.WebGLRenderer({
+    context,
+    canvas: ui.canvas,
+    antialias: true,
+    alpha: true,
+    stencil: true,
+    powerPreference: 'high-performance',
+  })
+  renderer.localClippingEnabled = true
+  renderer.toneMapping = T.NeutralToneMapping
+  renderer.setClearColor(0, 0)
   const scene = new T.Scene()
   const camera = new T.OrthographicCamera(-1, 1, 0.5, -0.5, 0.01, 30)
   camera.position.z = 10
   camera.updateMatrixWorld()
+  const light = lightStudio(renderer, scene)
   const pivot = new T.Group()
   scene.add(pivot)
 
+  const models = new Map()
   let model,
     preset,
     layer,
@@ -73,85 +91,18 @@ export function createViewer(ui, language, rendererChanged, saveView) {
     motionRatio = 1,
     slowFrames = 0
 
-  function resolution(movingFrame, force = false) {
-    let ratio = movingFrame ? Math.min(motionRatio, fullRatio) : fullRatio
-    if (!renderer.isWebGLRenderer) {
-      const budget = movingFrame ? 750_000 : 2_000_000
-      ratio = Math.min(ratio, movingFrame ? 1 : 1.6, Math.sqrt(budget / (width * height)))
-    }
-    if (
-      force ||
-      ui.canvas.width !== Math.floor(width * ratio) ||
-      ui.canvas.height !== Math.floor(height * ratio)
-    ) {
+  function resolution(movingFrame) {
+    const ratio = movingFrame ? Math.min(motionRatio, fullRatio) : fullRatio
+    if (ui.canvas.width !== Math.floor(width * ratio) || ui.canvas.height !== Math.floor(height * ratio)) {
       renderer.setDrawingBufferSize(width, height, ratio)
     }
   }
-
-  function replaceCanvas(next) {
-    const focused = document.activeElement === ui.canvas
-    next.hidden = ui.canvas.hidden
-    next.ariaLabel = ui.canvas.ariaLabel
-    ui.canvas.replaceWith(next)
-    ui.canvas = next
-    if (focused) next.focus({ preventScroll: true })
-    resolution(false, true)
-    rendererChanged(renderer.isWebGLRenderer ? 'webgl' : 'canvas')
-    schedule()
-  }
-
-  function useCanvas() {
-    if (ui.canvas !== canvas) return
-    renderer?.dispose()
-    scene.clear().add(pivot)
-    scene.environment = null
-    const next = canvas.cloneNode(false)
-    renderer = canvasRenderer(next)
-    light = null
-    replaceCanvas(next)
-  }
-
-  function enableWebGL() {
-    const settings = { antialias: true, alpha: true, stencil: true, powerPreference: 'high-performance' }
-    try {
-      const context = canvas.getContext('webgl2', settings)
-      if (!context || context.isContextLost()) return useCanvas()
-      const gpu = new T.WebGLRenderer({ context, canvas, ...settings })
-      gpu.localClippingEnabled = true
-      gpu.toneMapping = T.NeutralToneMapping
-      gpu.setClearColor(0, 0)
-      renderer = gpu
-      light = lightStudio(gpu, scene)
-      if (model) light(...model.lighting)
-      if (ui.canvas !== canvas) replaceCanvas(canvas)
-    } catch (error) {
-      console.warn('Astra WebGL', error)
-      useCanvas()
-    }
-  }
-
-  enableWebGL()
-  canvas.addEventListener('webglcontextlost', (event) => {
-    event.preventDefault()
-    useCanvas()
-  })
-  canvas.addEventListener('webglcontextrestored', enableWebGL)
 
   function schedule() {
     if (running && !frame && !document.hidden) frame = requestAnimationFrame(render)
   }
 
-  function sameBox(previous, next) {
-    return (
-      previous &&
-      previous.x === next.x &&
-      previous.y === next.y &&
-      previous.width === next.width &&
-      previous.height === next.height
-    )
-  }
-
-  function resize(onlyIfChanged = false) {
+  function resize() {
     if (!running || !ui.board.clientWidth || !ui.board.clientHeight) return
     const bounds = ui.board.getBoundingClientRect()
     const slot = ui.frame.getBoundingClientRect()
@@ -161,7 +112,7 @@ export function createViewer(ui, language, rendererChanged, saveView) {
     // The grid measures the space beside (or above) the explanatory text.
     // It never clips the camera. The renderer, gestures and SVGs share the
     // full page in both the overview and the centred view.
-    const nextArea = {
+    area = {
       x: slot.left - bounds.left,
       y: slot.top - bounds.top,
       width: slot.width,
@@ -170,22 +121,12 @@ export function createViewer(ui, language, rendererChanged, saveView) {
     const top = header.getBoundingClientRect().bottom - bounds.top
     const tools = footer.getBoundingClientRect()
     const bottom = target.focus ? Math.min(tools.top, panel.getBoundingClientRect().top) : tools.top
-    const nextExpanded = {
+    expanded = {
       x: tools.left - bounds.left,
       y: top,
       width: tools.width,
       height: Math.max(1, bottom - bounds.top - top),
     }
-    const ratio = Math.min(Math.max(1.4, devicePixelRatio), 2, Math.sqrt(3_800_000 / (width * height)))
-    if (
-      onlyIfChanged &&
-      !resized &&
-      ratio === fullRatio &&
-      sameBox(area, nextArea) &&
-      sameBox(expanded, nextExpanded)
-    ) return
-    area = nextArea
-    expanded = nextExpanded
     const region = target.focus ? expanded : area
     target.centerX = (region.x + region.width / 2) / width
     target.centerY = (region.y + region.height * (target.focus ? 0.5 : 0.49)) / height
@@ -206,14 +147,14 @@ export function createViewer(ui, language, rendererChanged, saveView) {
     camera.right = width / height / 2
     camera.left = -camera.right
     camera.updateProjectionMatrix()
-    fullRatio = ratio
+    fullRatio = Math.min(Math.max(1.4, devicePixelRatio), 2, Math.sqrt(3_800_000 / (width * height)))
     motionRatio = fullRatio
     slowFrames = 0
     resolution(false)
     schedule()
   }
 
-  const observer = new ResizeObserver(() => resize(true))
+  const observer = new ResizeObserver(resize)
   for (const element of [ui.board, ui.frame, panel, header, footer]) observer.observe(element)
 
   function updateFocus() {
@@ -570,13 +511,7 @@ export function createViewer(ui, language, rendererChanged, saveView) {
       ui.floor.style.opacity = (1 - focus) * (preset.shadow ?? 0.65)
       if (notes && !detail)
         drawNotes(ui, markers, pivot, camera, width, height, target.focus ? expanded : area, translate, tr)
-      try {
-        renderer.render(scene, camera)
-      } catch (error) {
-        if (!renderer.isWebGLRenderer) throw error
-        console.warn('Astra WebGL', error)
-        useCanvas()
-      }
+      renderer.render(scene, camera)
     }
     if (animate) schedule()
     else lastFrame = 0
@@ -682,16 +617,25 @@ export function createViewer(ui, language, rendererChanged, saveView) {
     if (reduced.matches) setSpin(false)
     schedule()
   })
+  ui.canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault()
+    fallback()
+  })
   return {
-    get renderer() {
-      return renderer.isWebGLRenderer ? 'webgl' : 'canvas'
+    async load(key) {
+      if (!models.has(key)) {
+        const pending = Promise.resolve(factories[key]())
+        models.set(key, pending)
+        pending.catch(() => models.delete(key))
+      }
+      return models.get(key)
     },
     show(key, next, options) {
       sceneKey = key
       model = next
       pivot.clear()
       pivot.add(model.root)
-      light?.(...model.lighting)
+      light(...model.lighting)
       const initial = options.view
       choose(initial, true)
       if (preset.setting && options.mix != null) setValue(clamp(options.mix, 0, 1))

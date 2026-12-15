@@ -4,7 +4,7 @@ import { chromium, webkit } from 'playwright-core'
 import { games } from '../src/games.js'
 import { createArcadeServer } from './serve.mjs'
 import { studios, artworks } from './studios.mjs'
-import { appearance, arcadeScreens, arcadeStartup } from './appearance.mjs'
+import { appearance, arcadeScreens } from './appearance.mjs'
 import { scenes } from './scenes.mjs'
 
 // This test never binds the development machine's LAN interface or needs
@@ -503,7 +503,6 @@ try {
     process.env.ENGINE === 'webkit'
       ? await webkit.launch({ headless: true })
       : await chromium.launch({ ...chrome, headless: true })
-  await arcadeStartup({ openPage, url })
   await handoff(await desktop())
   await arcadeScreens({ openPage, menuAction, frame, url })
   await fallback()

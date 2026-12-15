@@ -47,6 +47,8 @@ try {
       await p.waitForSelector(
         slug === 'arcade' ? '#arcade[data-renderer][data-palette=blueprint]' : '#shop .shop-page',
       )
+      // Palmline's recovery screen uses the existing cover. Never capture it
+      // (or Astra's fallback video) as the next model preview.
       if (slug === 'astra' || slug === 'palmline')
         await p.waitForSelector('.' + slug + '[data-renderer=webgl]', { timeout: 45000 })
       else if (['bay', 'pollen', 'gravity', 'kiln', 'shadow', 'grain', 'garden'].includes(slug))

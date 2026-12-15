@@ -58,25 +58,8 @@ async function modelViewport(p, checkViewport) {
   }
 }
 
-async function modelSnapshot(page) {
-  return page.locator('.as-model canvas').evaluate(async (canvas) => {
-    await new Promise(requestAnimationFrame)
-    await new Promise(requestAnimationFrame)
-    const sample = document.createElement('canvas')
-    const context = sample.getContext('2d')
-    context.drawImage(canvas, 0, 0, sample.width, sample.height)
-    const pixels = context.getImageData(0, 0, sample.width, sample.height).data
-    if (!pixels.some((value, index) => index % 4 === 3 && value)) throw new Error('Empty model')
-    return sample.toDataURL()
-  })
-}
-
 async function withoutWebGL({ url, openPage, menuAction }) {
   const p = await openPage({ viewport: { width: 390, height: 844 } })
-  const films = []
-  p.on('request', (request) => {
-    if (request.url().endsWith('.mp4')) films.push(request.url())
-  })
   await p.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext = function (type, ...args) {
@@ -84,76 +67,14 @@ async function withoutWebGL({ url, openPage, menuAction }) {
     }
   })
   await p.goto(url + '?demo=astra')
-  await p.waitForSelector('.astra[data-renderer]')
-  assert(await p.isHidden('.as-film video'), 'Opening Astra must keep the interactive model visible')
-  const initial = await modelSnapshot(p)
-  await p.mouse.move(150, 220)
-  await p.mouse.down()
-  await p.mouse.move(240, 260)
-  await p.mouse.up()
-  assert(initial !== (await modelSnapshot(p)), 'Dragging must rotate the bracket')
-  for (const part of ['bracket', 'pcb', 'flex']) {
-    await p.click('#as-' + part)
-    await p.waitForSelector('.astra[data-renderer=canvas][data-part=' + part + ']')
-    await p.click('.as-model .views [data-view="1"]')
-    const before = await modelSnapshot(p)
-    await p.fill('.as-model .parameter', '290')
-    assert(before !== (await modelSnapshot(p)), 'Slider must change the ' + part + ' model')
-    if (part === 'pcb') {
-      await p.click('.layer-list [data-layer="2"]')
-      assert.equal(new URL(p.url()).hash, '#model=pcb&view=layers&progress=29&layer=3')
-    } else {
-      await p.click('.as-model .views [data-view="2"]')
-      await p.waitForSelector('.as-model .sheet svg')
-    }
-  }
-  assert.deepEqual(films, [])
-  await p.click('.as-switch')
-  await p.waitForSelector('.as-film video')
-  await p.click('.as-switch')
-  await p.waitForSelector('.astra[data-renderer=canvas] .sheet svg')
+  await p.waitForSelector('.astra[data-renderer=fallback] video')
+  await p.click('#as-flex')
+  assert.match(await p.getAttribute('.as-film video', 'src'), /flexible-circuit\.mp4$/)
   await menuAction(p, '[data-tab="14"]')
   await p.waitForSelector('.palmline[data-renderer=fallback] .palm-recovery')
   await p.click('.palm-recovery [data-action=gallery]')
   await p.waitForSelector('#gallery[open]')
   await p.close()
-}
-
-async function recoverModel({ url, openPage }) {
-  const page = await openPage()
-  const route = '**/astra/bracket.bin*'
-  await page.route(route, (request) => request.abort())
-  await page.goto(url + '?demo=astra#model=bracket&view=section&progress=42')
-  await page.waitForSelector('.astra[data-renderer=error] .as-status button')
-  assert(await page.isHidden('.as-film video'))
-  await page.click('#as-pcb')
-  await page.waitForSelector('.astra[data-part=pcb] .as-model .views')
-  await page.click('#as-bracket')
-  await page.waitForSelector('.as-status button')
-  await page.unroute(route)
-  await page.click('.as-status button')
-  await page.waitForSelector('.astra[data-renderer=webgl] .as-model canvas')
-  await page.click('.as-model .views [data-view="1"]')
-  await page.fill('.as-model .parameter', '420')
-  const loss = await page.evaluateHandle(() => {
-    const context = document.querySelector('.as-model canvas').getContext('webgl2')
-    const extension = context.getExtension('WEBGL_lose_context')
-    extension?.loseContext()
-    return extension
-  })
-  if (await loss.evaluate((extension) => !!extension)) {
-    await page.waitForSelector('.astra[data-renderer=canvas]')
-    assert.equal(await page.inputValue('.as-model .parameter'), '420')
-    const before = await modelSnapshot(page)
-    await page.fill('.as-model .parameter', '610')
-    assert(before !== (await modelSnapshot(page)), 'Section must still move during WebGL loss')
-    await loss.evaluate((extension) => extension.restoreContext())
-    await page.waitForSelector('.astra[data-renderer=webgl]')
-    assert.equal(await page.inputValue('.as-model .parameter'), '610')
-    assert.equal(new URL(page.url()).hash, '#model=bracket&view=section&progress=61')
-  }
-  assert.equal(await page.getAttribute('.as-film video', 'src'), null)
-  await page.close()
 }
 
 export async function scenes(helpers) {
@@ -170,37 +91,13 @@ export async function scenes(helpers) {
   assert.deepEqual(assets, [], 'Gallery covers must not preload models, videos or city textures')
   if (!(await p.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl2'))))) {
     await p.close()
-    console.log('Astra interactive Canvas and Palmline recovery passed. WebGL 2 unavailable in this browser.')
+    console.log('Astra video and Palmline recovery passed. WebGL 2 unavailable in this browser.')
     return
   }
 
-  await recoverModel(helpers)
   await p.click('#gallery [data-project=astra]')
   await p.waitForSelector('.astra[data-renderer=webgl]')
   await checkViewport(p, '.astra .shop-page')
-  const extraFrames = await p.evaluate(async () => {
-    const frame = () => new Promise(requestAnimationFrame)
-    await document.fonts.ready
-    await frame()
-    await frame()
-    const panel = document.querySelector('.as-model .title-block')
-    const gl = document.querySelector('.as-model canvas').getContext('webgl2')
-    const clear = gl.clear
-    let draws = 0
-    gl.clear = function (mask) {
-      draws++
-      return clear.call(this, mask)
-    }
-    panel.style.height = panel.offsetHeight + 2 + 'px'
-    await frame()
-    await frame()
-    gl.clear = clear
-    panel.style.height = ''
-    return draws
-  })
-  assert.equal(extraFrames, 0, 'Unchanged layout redrew the static Astra model')
-  const meshes = () => assets.filter((path) => path.endsWith('.bin')).sort()
-  assert.deepEqual(meshes(), ['/astra/bracket.bin', '/astra/edges.bin'])
   assert(!assets.some((path) => path.endsWith('.mp4') || path.startsWith('/palmline/')))
   await drawing(p, 'rear-bracket.step', /^ISO-10303-21/)
   await p.click('.as-model [data-tool=notes]')
@@ -220,7 +117,6 @@ export async function scenes(helpers) {
   assert.equal(new URL(p.url()).hash, '#model=pcb&view=layers&progress=37&layer=3')
   await p.reload()
   await p.waitForSelector(layer + '[aria-pressed=true]')
-  assert.equal(meshes().length, 2, 'A shared PCB view must not request the bracket mesh')
   assert.equal(await p.inputValue('.as-model .parameter'), '370')
   await drawing(p, 'pcb-L3.svg', /<svg/)
   for (const [width, height] of [

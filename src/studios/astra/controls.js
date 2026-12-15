@@ -76,7 +76,6 @@ export function makeControls(root) {
     $,
     action,
     frame: $('.as-frame'),
-    root,
     canvas: $('canvas'),
     board: $('.workbench'),
     paper: $('.sheet'),
