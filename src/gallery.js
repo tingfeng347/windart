@@ -41,6 +41,40 @@ export function createGallery(dialog, openDemo, toggleLanguage) {
   let language
   const preview = (id) => './previews/' + id + '.' + language + (isDark() ? '.dark.webp' : '.webp')
   const project = () => categories.find((c) => c[0] === filter)[3]
+  // Native lazy loading reaches the bottom of this short grid on desktop.
+  // Request the first row immediately, then stay about one photo ahead.
+  const upcoming = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting || !dialog.open || !dialog.contains(target)) continue
+        const card = target.closest('[data-project]')
+        if (card.hidden) continue
+        target.src = preview(card.dataset.project)
+        upcoming.unobserve(target)
+      }
+    },
+    { root: dialog, rootMargin: '240px 0px' },
+  )
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) upcoming.disconnect()
+  })
+  function loadCovers() {
+    upcoming.disconnect()
+    const ids = project()
+    for (const card of dialog.querySelectorAll('[data-project]')) {
+      const id = card.dataset.project
+      const img = card.querySelector('img')
+      const index = ids.indexOf(id)
+      card.hidden = index < 0
+      if (img.getAttribute('src') === preview(id)) continue
+      if (card.hidden) {
+        img.removeAttribute('src')
+        continue
+      }
+      if (index < 3) img.src = preview(id)
+      else upcoming.observe(img)
+    }
+  }
   const render = (lang) => {
     language = lang
     const t = (zh, en) => (lang === 'zh' ? zh : en)
@@ -74,14 +108,15 @@ export function createGallery(dialog, openDemo, toggleLanguage) {
          .map((entry, i) => {
            const id = entry[0]
            const name = id === 'arcade' ? 'Pocket Arcade' : tr(id === 'fruup' ? 'ice' : id)
-           return `<a href="?demo=${id}&amp;lang=${language}" data-project="${id}" ${project().includes(id) ? '' : 'hidden'}>
-          <div class="showcase-photo"><img src="${preview(id)}" alt="" width="1100" height="690" decoding="async" loading="${i < 3 ? 'eager' : 'lazy'}"></div>
+           return `<a href="?demo=${id}&amp;lang=${language}" data-project="${id}">
+          <div class="showcase-photo"><img alt="" width="1100" height="690" decoding="async"></div>
           <div class="showcase-label"><span>${String(i + 1).padStart(2, '0')}</span><h2>${name}</h2>${icon('arrow')}</div>
           <p>${entry[idx]}</p></a>`
          })
          .join('')}
       </div>
      </div>`
+    loadCovers()
     if (mode) dialog.querySelector('[data-show="' + mode + '"]')?.focus({ preventScroll: true })
   }
   function select(slug) {
@@ -100,8 +135,7 @@ export function createGallery(dialog, openDemo, toggleLanguage) {
       dialog.querySelector('.showcase-grid').dataset.filter = mode
       for (const el of dialog.querySelectorAll('[data-mode]'))
         el.setAttribute('aria-pressed', String(el === item))
-      for (const el of dialog.querySelectorAll('[data-project]'))
-        el.hidden = !project().includes(el.dataset.project)
+      loadCovers()
       dialog.scrollTop = 0
     } else if (show === 'qr') {
       const url = new URL(location.href)
@@ -118,7 +152,8 @@ export function createGallery(dialog, openDemo, toggleLanguage) {
   })
   return {
     show(lang) {
-      render(lang)
+      if (lang !== language) render(lang)
+      else loadCovers()
       dialog.showModal()
       dialog.querySelector('h1').focus({ preventScroll: true })
       dialog.scrollTop = 0
@@ -127,9 +162,7 @@ export function createGallery(dialog, openDemo, toggleLanguage) {
       if (dialog.open) render(lang)
     },
     setTheme() {
-      if (!dialog.open) return
-      for (const entry of dialog.querySelectorAll('[data-project]'))
-        entry.querySelector('img').src = preview(entry.dataset.project)
+      if (dialog.open) loadCovers()
     },
   }
 }
