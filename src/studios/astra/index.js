@@ -9,10 +9,15 @@ const mark = `<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="cu
   <path d="M3 9 16 2l13 7-13 7zM3 16l13 7 13-7M3 23l13 7 13-7"/>
 </svg>`
 
-async function binary(name) {
-  const response = await fetch('./astra/' + name + '.bin')
-  if (!response.ok) throw new Error('Bracket mesh: ' + response.status)
-  return new Uint8Array(await response.arrayBuffer())
+async function binary(name, retry = false) {
+  try {
+    const response = await fetch('./astra/' + name + '.bin' + (retry ? '?retry=1' : ''))
+    if (!response.ok) throw new Error('Bracket mesh: ' + response.status)
+    return new Uint8Array(await response.arrayBuffer())
+  } catch (error) {
+    if (retry) throw error
+    return binary(name, true)
+  }
 }
 
 export function createAstra(host, language) {
@@ -22,7 +27,6 @@ export function createAstra(host, language) {
   let state = readView(location.hash)
   let active = false,
     started = false,
-    unavailable = false,
     pending = false
   let viewer,
     engine,
@@ -76,7 +80,9 @@ export function createAstra(host, language) {
       tab.tabIndex = tab === selected ? 0 : -1
     }
     $('#as-panel').setAttribute('aria-labelledby', selected.id)
-    variant.hidden = unavailable
+    $('.as-status span').textContent = watching
+      ? tr('视频加载失败', 'Unable to load the video')
+      : tr('模型加载失败', 'Unable to load the model')
     const switchLabel = watching ? tr('交互模型', '3D model') : tr('原版演示', 'Watch video')
     label(variant, switchLabel)
     variant.innerHTML = (watching ? mark : icon('play')) + '<span>' + switchLabel + '</span>'
@@ -100,7 +106,6 @@ export function createAstra(host, language) {
     $('.as-copy span').textContent = tr('复制片段链接', 'Copy link')
     label($('.as-copy'), tr('复制当前时刻的链接', 'Copy link at current time'))
     $('.as-movie-file span').textContent = tr('下载视频', 'Download video')
-    $('.as-status span').textContent = tr('视频加载失败', 'Unable to load the video')
     $('.as-status button').textContent = tr('重试', 'Retry')
     viewer?.setLanguage(value)
     refresh()
@@ -121,27 +126,26 @@ export function createAstra(host, language) {
     $('.as-movie-file').download = state.part.asset + '.mp4'
     if (state.time) video.currentTime = state.time
     else if (!motion.matches && !navigator.connection?.saveData) play()
-    host.dataset.renderer = unavailable ? 'fallback' : 'video'
+    host.dataset.renderer = 'video'
   }
 
-  function fallback() {
-    unavailable = true
-    state.video = true
-    present()
-    notice(tr('三维视图不可用，已切换到演示视频。', '3D unavailable. Showing the video instead.'))
+  function rendererChanged(name) {
+    if (!state.video && !pending && host.dataset.renderer !== 'error') host.dataset.renderer = name
   }
 
   const models = new Map()
   function load(asset) {
     if (!engine) {
-      // Use the real canvas to check WebGL before requesting any 3D assets.
       const ui = makeControls(model)
       engine = import('./viewer.js').then(({ createViewer, factories }) => {
-        viewer = createViewer(ui, language, fallback, (options) => {
+        viewer = createViewer(ui, language, rendererChanged, (options) => {
           Object.assign(state, options)
           save()
         })
         return factories
+      })
+      engine.catch(() => {
+        engine = null
       })
     }
     if (!models.has(asset)) {
@@ -185,11 +189,13 @@ export function createAstra(host, language) {
       model.inert = false
       delete model.dataset.loading
       viewer.setActive(active)
-      host.dataset.renderer = 'webgl'
+      host.dataset.renderer = viewer.renderer
     } catch (error) {
       if (version !== token) return
       console.warn('Astra', error)
-      fallback()
+      pending = false
+      host.dataset.renderer = 'error'
+      $('.as-status').hidden = false
     }
   }
 
@@ -236,6 +242,7 @@ export function createAstra(host, language) {
     if (state.video) $('.as-status').hidden = false
   }
   $('.as-status button').onclick = () => {
+    if (!state.video) return present()
     $('.as-status').hidden = true
     video.load()
     play()
@@ -258,7 +265,6 @@ export function createAstra(host, language) {
   window.addEventListener('hashchange', () => {
     if (host.hidden || (location.hash && !location.hash.startsWith('#model='))) return
     state = readView(location.hash)
-    if (unavailable) state.video = true
     if (started) present()
   })
   setLanguage(language)
@@ -279,7 +285,7 @@ export function createAstra(host, language) {
           resumeFilm = !video.paused
           video.pause()
         } else if (resumeFilm) play()
-      } else viewer?.setActive(active && !pending)
+      } else viewer?.setActive(active && !pending && host.dataset.renderer !== 'error')
     },
   }
 }
