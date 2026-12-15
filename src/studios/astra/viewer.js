@@ -7,6 +7,7 @@ import { clearNotes, drawNotes } from './annotations.js'
 import { createBracket } from './bracket.js'
 import { createBoard } from './board.js'
 import { createFlex } from './flex.js'
+import { canvasRenderer } from './canvas.js'
 
 const factories = {
   'technical-drawing': createBracket,
@@ -15,36 +16,19 @@ const factories = {
 }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
-export function createViewer(root, language, fallback, saveView) {
+export function createViewer(root, language, rendererChanged, saveView) {
   let lang = language,
     tr = choice(lang),
     sceneKey,
     file
   const translate = (name) => modelText(lang, name)
   const ui = makeControls(root)
-  const context = ui.canvas.getContext('webgl2', {
-    antialias: true,
-    alpha: true,
-    stencil: true,
-    powerPreference: 'high-performance',
-  })
-  if (!context) throw new Error('WebGL 2 unavailable')
-  const renderer = new T.WebGLRenderer({
-    context,
-    canvas: ui.canvas,
-    antialias: true,
-    alpha: true,
-    stencil: true,
-    powerPreference: 'high-performance',
-  })
-  renderer.localClippingEnabled = true
-  renderer.toneMapping = T.NeutralToneMapping
-  renderer.setClearColor(0, 0)
+  const gpuCanvas = ui.canvas
+  let renderer, light
   const scene = new T.Scene()
   const camera = new T.OrthographicCamera(-1, 1, 0.5, -0.5, 0.01, 30)
   camera.position.z = 10
   camera.updateMatrixWorld()
-  const light = lightStudio(renderer, scene)
   const pivot = new T.Group()
   scene.add(pivot)
 
@@ -91,12 +75,72 @@ export function createViewer(root, language, fallback, saveView) {
     motionRatio = 1,
     slowFrames = 0
 
-  function resolution(movingFrame) {
-    const ratio = movingFrame ? Math.min(motionRatio, fullRatio) : fullRatio
-    if (ui.canvas.width !== Math.floor(width * ratio) || ui.canvas.height !== Math.floor(height * ratio)) {
+  function resolution(movingFrame, force = false) {
+    let ratio = movingFrame ? Math.min(motionRatio, fullRatio) : fullRatio
+    if (!renderer.isWebGLRenderer) {
+      const budget = movingFrame ? 1_400_000 : 4_000_000
+      ratio = Math.min(movingFrame ? ratio : 2, Math.sqrt(budget / (width * height)))
+    }
+    if (
+      force ||
+      ui.canvas.width !== Math.floor(width * ratio) ||
+      ui.canvas.height !== Math.floor(height * ratio)
+    ) {
       renderer.setDrawingBufferSize(width, height, ratio)
     }
   }
+
+  function replaceCanvas(next) {
+    const focused = document.activeElement === ui.canvas
+    next.hidden = ui.canvas.hidden
+    next.ariaLabel = ui.canvas.ariaLabel
+    ui.canvas.replaceWith(next)
+    ui.canvas = next
+    if (focused) next.focus({ preventScroll: true })
+    resolution(false, true)
+    rendererChanged()
+    schedule()
+  }
+
+  function useCanvas() {
+    if (ui.canvas !== gpuCanvas) return
+    renderer?.dispose()
+    scene.clear().add(pivot)
+    scene.environment = null
+    light = null
+    const next = gpuCanvas.cloneNode(false)
+    renderer = canvasRenderer(next)
+    replaceCanvas(next)
+  }
+
+  function enableWebGL() {
+    const settings = { antialias: true, alpha: true, stencil: true, powerPreference: 'high-performance' }
+    let gpu
+    try {
+      const context = gpuCanvas.getContext('webgl2', settings) ||
+        gpuCanvas.getContext('webgl2', { alpha: true, stencil: true })
+      if (!context || context.isContextLost()) return useCanvas()
+      gpu = new T.WebGLRenderer({ canvas: gpuCanvas, context, ...settings })
+      gpu.localClippingEnabled = true
+      gpu.toneMapping = T.NeutralToneMapping
+      gpu.setClearColor(0, 0)
+      light = lightStudio(gpu, scene)
+      if (model) light(...model.lighting)
+      renderer = gpu
+      if (ui.canvas !== gpuCanvas) replaceCanvas(gpuCanvas)
+    } catch (error) {
+      console.warn('Astra WebGL', error)
+      if (renderer !== gpu) gpu?.dispose()
+      useCanvas()
+    }
+  }
+
+  enableWebGL()
+  gpuCanvas.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault()
+    useCanvas()
+  })
+  gpuCanvas.addEventListener('webglcontextrestored', enableWebGL)
 
   function schedule() {
     if (running && !frame && !document.hidden) frame = requestAnimationFrame(render)
@@ -511,7 +555,13 @@ export function createViewer(root, language, fallback, saveView) {
       ui.floor.style.opacity = (1 - focus) * (preset.shadow ?? 0.65)
       if (notes && !detail)
         drawNotes(ui, markers, pivot, camera, width, height, target.focus ? expanded : area, translate, tr)
-      renderer.render(scene, camera)
+      try {
+        renderer.render(scene, camera)
+      } catch (error) {
+        if (!renderer.isWebGLRenderer) throw error
+        console.warn('Astra WebGL', error)
+        useCanvas()
+      }
     }
     if (animate) schedule()
     else lastFrame = 0
@@ -617,11 +667,10 @@ export function createViewer(root, language, fallback, saveView) {
     if (reduced.matches) setSpin(false)
     schedule()
   })
-  ui.canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault()
-    fallback()
-  })
   return {
+    get renderer() {
+      return renderer.isWebGLRenderer ? 'webgl' : 'canvas'
+    },
     async load(key) {
       if (!models.has(key)) {
         const pending = Promise.resolve(factories[key]())
@@ -635,7 +684,7 @@ export function createViewer(root, language, fallback, saveView) {
       model = next
       pivot.clear()
       pivot.add(model.root)
-      light(...model.lighting)
+      light?.(...model.lighting)
       const initial = options.view
       choose(initial, true)
       if (preset.setting && options.mix != null) setValue(clamp(options.mix, 0, 1))
