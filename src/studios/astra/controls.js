@@ -71,13 +71,22 @@ export function makeControls(root) {
       </div>
     </footer>`
   const $ = (selector) => root.querySelector(selector)
+  const canvas = $('canvas')
+  const context = canvas.getContext('webgl2', {
+    antialias: true,
+    alpha: true,
+    stencil: true,
+    powerPreference: 'high-performance',
+  })
+  if (!context) throw new Error('WebGL 2 unavailable')
   const action = (name) => $(`[data-tool="${name}"]`)
   return {
     $,
     action,
     frame: $('.as-frame'),
     root,
-    canvas: $('canvas'),
+    canvas,
+    context,
     board: $('.workbench'),
     paper: $('.sheet'),
     label: $('.kicker'),
