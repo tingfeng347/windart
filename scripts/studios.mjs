@@ -348,6 +348,10 @@ async function sampleCard(p) {
 }
 export async function artworks({ url, openPage, menuAction, checkViewport, frame }) {
   const p = await openPage({ viewport: { width: 1120, height: 700 }, colorScheme: 'light' })
+  let samplesLoaded = 0
+  p.on('request', (r) => {
+    if (r.url().endsWith('/grain/camera.webp')) samplesLoaded++
+  })
   const shaderErrors = []
   p.on('console', (msg) => {
     if (msg.type() === 'error' || /INVALID_OPERATION|shader error/i.test(msg.text()))
@@ -423,6 +427,8 @@ export async function artworks({ url, openPage, menuAction, checkViewport, frame
   assert.deepEqual(Object.keys(settings).sort(), ['density', 'depth', 'light', 'mode'])
   await download(p, 'export', /Grain-silk\.png$/, [3200, 2007])
   await click(p, 'sample')
+  await p.waitForFunction(() => document.querySelector('.gr-name').textContent !== 'sample.webp')
+  assert.equal(samplesLoaded, 1, 'Reloading the sample must reuse its original image')
   await select('pollen')
   await click(p, 'donor-2')
   await click(p, 'breed')

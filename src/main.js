@@ -37,7 +37,15 @@ const demos = [
   { slug: 'metro', load: async () => (await import('./studios/metro.js')).createMetro },
   { slug: 'press', load: async () => (await import('./studios/press.js')).createPress },
   { slug: 'shadow', load: async () => (await import('./studios/shadow.js')).createShadow },
-  { slug: 'grain', load: async () => (await import('./studios/grain.js')).createGrain },
+  {
+    slug: 'grain',
+    load: async () => {
+      const sample = new Image()
+      sample.src = './grain/camera.webp'
+      const { createGrain } = await import('./studios/grain.js')
+      return (host, lang) => createGrain(host, lang, sample)
+    },
+  },
   { slug: 'garden', load: async () => (await import('./studios/garden.js')).createGarden },
   {
     slug: 'astra',

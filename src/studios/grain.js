@@ -22,14 +22,8 @@ const controls = [
   ['light', '光向', 'Light angle'],
 ]
 const initial = () => ({ yaw: 0, tilt: 0, zoom: 1, x: 0, y: 0, brush: 0, wind: 0 })
-const sampleURL = new URL('./grain/camera.webp', document.baseURI).href
-function readPhoto(src) {
-  const image = new Image()
-  image.src = src
-  return image.decode().then(() => image)
-}
 
-export function createGrain(host, language) {
+export function createGrain(host, language, sample) {
   host.className = 'studio grain'
   const get = within(host)
   const saved = storage.get('grain')
@@ -193,10 +187,12 @@ export function createGrain(host, language) {
       return
     }
     const id = ++version
-    const src = file ? URL.createObjectURL(file) : sampleURL
+    const next = file ? new Image() : sample
+    if (file) next.src = URL.createObjectURL(file)
+    else if (next.complete && !next.naturalWidth) next.src = next.src
     get('.gr-loading').hidden = false
     try {
-      const next = await readPhoto(src)
+      await next.decode()
       if (id !== version) return
       const previous = image
       image = next
@@ -211,7 +207,7 @@ export function createGrain(host, language) {
       if (id === version)
         notice(tr('未能读取照片，请换一张试试', 'Could not read that photo. Try another image.'))
     } finally {
-      if (file) URL.revokeObjectURL(src)
+      if (file) URL.revokeObjectURL(next.src)
       if (id === version) get('.gr-loading').hidden = true
     }
   }
