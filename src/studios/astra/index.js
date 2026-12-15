@@ -15,6 +15,7 @@ export function createAstra(host, language) {
   let state = readView(location.hash)
   let active = false,
     started = false,
+    unavailable = false,
     pending = false
   let viewer,
     version = 0,
@@ -67,14 +68,12 @@ export function createAstra(host, language) {
       tab.tabIndex = tab === selected ? 0 : -1
     }
     $('#as-panel').setAttribute('aria-labelledby', selected.id)
-    $('.as-status span').textContent = watching
-      ? tr('视频加载失败', 'Unable to load the video')
-      : tr('模型加载失败', 'Unable to load the model')
+    variant.hidden = unavailable
     const switchLabel = watching ? tr('交互模型', '3D model') : tr('原版演示', 'Watch video')
     label(variant, switchLabel)
     variant.innerHTML = (watching ? mark : icon('play')) + '<span>' + switchLabel + '</span>'
     video.ariaLabel = tr(...part.name) + tr('演示视频', ' video')
-    model.hidden = watching || !$('.as-status').hidden
+    model.hidden = watching
     film.hidden = !watching
   }
 
@@ -93,6 +92,7 @@ export function createAstra(host, language) {
     $('.as-copy span').textContent = tr('复制片段链接', 'Copy link')
     label($('.as-copy'), tr('复制当前时刻的链接', 'Copy link at current time'))
     $('.as-movie-file span').textContent = tr('下载视频', 'Download video')
+    $('.as-status span').textContent = tr('视频加载失败', 'Unable to load the video')
     $('.as-status button').textContent = tr('重试', 'Retry')
     viewer?.setLanguage(value)
     refresh()
@@ -113,11 +113,14 @@ export function createAstra(host, language) {
     $('.as-movie-file').download = state.part.asset + '.mp4'
     if (state.time) video.currentTime = state.time
     else if (!motion.matches && !navigator.connection?.saveData) play()
-    host.dataset.renderer = 'video'
+    host.dataset.renderer = unavailable ? 'fallback' : 'video'
   }
 
-  function rendererChanged() {
-    if (viewer && !pending && !state.video && !model.hidden) host.dataset.renderer = viewer.renderer
+  function fallback() {
+    unavailable = true
+    state.video = true
+    present()
+    notice(tr('三维视图不可用，已切换到演示视频。', '3D unavailable. Showing the video instead.'))
   }
 
   async function present() {
@@ -146,7 +149,7 @@ export function createAstra(host, language) {
       if (!viewer) {
         const { createViewer } = await import('./viewer.js')
         if (version !== token) return
-        viewer = createViewer(model, language, rendererChanged, (options) => {
+        viewer = createViewer(model, language, fallback, (options) => {
           Object.assign(state, options)
           save()
         })
@@ -158,15 +161,11 @@ export function createAstra(host, language) {
       model.inert = false
       delete model.dataset.loading
       viewer.setActive(active)
-      rendererChanged()
+      host.dataset.renderer = 'webgl'
     } catch (error) {
       if (version !== token) return
       console.warn('Astra', error)
-      pending = false
-      model.hidden = true
-      delete model.dataset.loading
-      host.dataset.renderer = 'error'
-      $('.as-status').hidden = false
+      fallback()
     }
   }
 
@@ -213,7 +212,6 @@ export function createAstra(host, language) {
     if (state.video) $('.as-status').hidden = false
   }
   $('.as-status button').onclick = () => {
-    if (!state.video) return present()
     $('.as-status').hidden = true
     video.load()
     play()
@@ -236,6 +234,7 @@ export function createAstra(host, language) {
   window.addEventListener('hashchange', () => {
     if (host.hidden || (location.hash && !location.hash.startsWith('#model='))) return
     state = readView(location.hash)
+    if (unavailable) state.video = true
     if (started) present()
   })
   setLanguage(language)
@@ -256,7 +255,7 @@ export function createAstra(host, language) {
           resumeFilm = !video.paused
           video.pause()
         } else if (resumeFilm) play()
-      } else viewer?.setActive(active && !pending && !model.hidden)
+      } else viewer?.setActive(active && !pending)
     },
   }
 }
