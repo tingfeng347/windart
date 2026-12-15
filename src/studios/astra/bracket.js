@@ -190,14 +190,7 @@ function sectionCap(group, geometry, plane, edges) {
   }
 }
 
-async function binary(name) {
-  const response = await fetch('./astra/' + name + '.bin')
-  if (!response.ok) throw new Error('Bracket mesh: ' + response.status)
-  return new Uint8Array(await response.arrayBuffer())
-}
-
-export async function createBracket() {
-  const [data, edges] = await Promise.all([binary('bracket'), binary('edges')])
+export function createBracket([data, edges]) {
   const root = new T.Group()
   const part = new T.Group()
   part.position.set(0, -1.89, -9.95)

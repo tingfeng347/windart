@@ -60,6 +60,10 @@ async function modelViewport(p, checkViewport) {
 
 async function withoutWebGL({ url, openPage, menuAction }) {
   const p = await openPage({ viewport: { width: 390, height: 844 } })
+  const meshes = []
+  p.on('request', (r) => {
+    if (r.url().endsWith('.bin')) meshes.push(r.url())
+  })
   await p.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext = function (type, ...args) {
@@ -68,6 +72,7 @@ async function withoutWebGL({ url, openPage, menuAction }) {
   })
   await p.goto(url + '?demo=astra')
   await p.waitForSelector('.astra[data-renderer=fallback] video')
+  assert.deepEqual(meshes, [], 'Video fallback must not load the bracket mesh')
   await p.click('#as-flex')
   assert.match(await p.getAttribute('.as-film video', 'src'), /flexible-circuit\.mp4$/)
   await menuAction(p, '[data-tab="14"]')
@@ -98,6 +103,29 @@ export async function scenes(helpers) {
   await p.click('#gallery [data-project=astra]')
   await p.waitForSelector('.astra[data-renderer=webgl]')
   await checkViewport(p, '.astra .shop-page')
+  const extraFrames = await p.evaluate(async () => {
+    const frame = () => new Promise(requestAnimationFrame)
+    await document.fonts.ready
+    await frame()
+    await frame()
+    const panel = document.querySelector('.as-model .title-block')
+    const gl = document.querySelector('.as-model canvas').getContext('webgl2')
+    const clear = gl.clear
+    let draws = 0
+    gl.clear = function (mask) {
+      draws++
+      return clear.call(this, mask)
+    }
+    panel.style.height = panel.offsetHeight + 2 + 'px'
+    await frame()
+    await frame()
+    gl.clear = clear
+    panel.style.height = ''
+    return draws
+  })
+  assert.equal(extraFrames, 0, 'Unchanged layout redrew the static Astra model')
+  const meshes = () => assets.filter((path) => path.endsWith('.bin')).sort()
+  assert.deepEqual(meshes(), ['/astra/bracket.bin', '/astra/edges.bin'])
   assert(!assets.some((path) => path.endsWith('.mp4') || path.startsWith('/palmline/')))
   await drawing(p, 'rear-bracket.step', /^ISO-10303-21/)
   await p.click('.as-model [data-tool=notes]')
@@ -117,6 +145,7 @@ export async function scenes(helpers) {
   assert.equal(new URL(p.url()).hash, '#model=pcb&view=layers&progress=37&layer=3')
   await p.reload()
   await p.waitForSelector(layer + '[aria-pressed=true]')
+  assert.equal(meshes().length, 2, 'A shared PCB view must not request the bracket mesh')
   assert.equal(await p.inputValue('.as-model .parameter'), '370')
   await drawing(p, 'pcb-L3.svg', /<svg/)
   for (const [width, height] of [
