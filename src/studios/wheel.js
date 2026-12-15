@@ -186,6 +186,7 @@ export function createCeramic(canvas) {
   const vase = new Mesh(new BufferGeometry(), mat)
   let previous = null
   scene.add(vase)
+  renderer.compile(scene, cam)
   return (p, mesh, view, angle, heat, baked) => {
     if (mesh !== previous) {
       const geo = new BufferGeometry()

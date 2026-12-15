@@ -268,14 +268,16 @@ export function createPlant(canvas) {
     head.add(corolla(p, reveal), disk)
     plant.add(head, greenery(p))
     scene.add(plant)
+    renderer.compile(scene, camera)
   }
   function resize(printWidth, printHeight) {
     const w = printWidth || canvas.clientWidth,
       h = printHeight || canvas.clientHeight
     if (!w || !h) return
     const dpr = printWidth ? 1 : Math.min(Math.max(1.35, devicePixelRatio), 2.5, Math.sqrt(4600000 / (w * h)))
-    renderer.setPixelRatio(dpr)
-    renderer.setSize(w, h, false)
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      renderer.setDrawingBufferSize(w, h, dpr)
+    }
     // Keep the corolla clear of the viewport edges. The stalk can trail off the bottom.
     const span = Math.min(w * 0.437, h * 0.362)
     camera.left = (-w * 0.5) / span

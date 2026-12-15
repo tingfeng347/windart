@@ -66,13 +66,17 @@ export function createPress(host, language) {
     for (const [i, el] of [...host.querySelectorAll('.fp-side')].entries())
       el.setAttribute('aria-pressed', String(i === 0 ? turn < -0.05 : turn > 0.05))
   }
-  function resize() {
+  function resize(onlyIfChanged = false) {
     if (!active || !canvas.clientWidth || !canvas.clientHeight) return
     const w = canvas.clientWidth,
       h = canvas.clientHeight
     const ratio = Math.min(Math.max(1.3, devicePixelRatio || 1), 2.5, Math.sqrt(3300000 / (w * h)))
-    canvas.width = Math.round(w * ratio)
-    canvas.height = Math.round(h * ratio)
+    const width = Math.round(w * ratio),
+      height = Math.round(h * ratio)
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width
+      canvas.height = height
+    } else if (onlyIfChanged) return
     paint()
   }
   function tick(now) {
@@ -333,7 +337,7 @@ export function createPress(host, language) {
     artworkReady = false
     paint()
   })
-  new ResizeObserver(resize).observe(get('.fp-surface'))
+  new ResizeObserver(() => resize(true)).observe(get('.fp-surface'))
   return {
     setLanguage,
     setActive(on) {

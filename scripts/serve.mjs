@@ -6,6 +6,7 @@ import { networkInterfaces } from 'node:os'
 import { extname, join, resolve, sep } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import { fileURLToPath } from 'node:url'
+import { createGzip } from 'node:zlib'
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url))
 const maxBytes = 128 * 1024
@@ -77,6 +78,13 @@ async function readSave(req) {
   return null
 }
 
+function acceptsGzip(header = '') {
+  return header.split(',').some((entry) => {
+    const [encoding, weight = '1'] = entry.trim().toLowerCase().split(/\s*;\s*q=/)
+    return encoding === 'gzip' && Number(weight) > 0
+  })
+}
+
 async function sendFile(req, res, root, pathname) {
   if (!['GET', 'HEAD'].includes(req.method)) return json(res, 405, { error: 'method' })
   if (pathname === '/') pathname = '/index.html'
@@ -94,8 +102,37 @@ async function sendFile(req, res, root, pathname) {
   if (!file.startsWith(root + sep)) return json(res, 404, { error: 'not_found' })
   const info = await stat(file)
   if (!info.isFile()) return json(res, 404, { error: 'not_found' })
+  // Vite changes the URL of a fingerprinted asset when its contents change.
+  // Public models, textures and the HTML keep stable URLs across builds.
+  const tag = `W/"${info.size}-${info.mtimeMs}"`
+  const fingerprinted = /^\/assets\/[^/]+-[\w-]{8}\.(js|css|woff2?)$/.test(pathname)
+  const headers = {
+    'Cache-Control': fingerprinted ? 'public, max-age=31536000, immutable' : 'no-cache',
+    ETag: tag,
+  }
+  // Astra serves raw vertex data. The Arcade mesh is already gzip-packed.
+  const compressible =
+    info.size >= 1024 &&
+    (type.startsWith('text/') ||
+      type === 'font/ttf' ||
+      type === 'image/svg+xml' ||
+      type === 'model/step' ||
+      (type === 'application/octet-stream' && pathname.startsWith('/astra/')))
+  if (compressible) headers.Vary = 'Accept-Encoding'
+  const validators = req.headers['if-none-match']?.split(',').map((value) => value.trim())
+  if (validators?.some((value) => value === '*' || value === tag || value === tag.slice(2))) {
+    res.writeHead(304, headers)
+    return res.end()
+  }
+  headers['Content-Type'] = type
+  if (compressible && acceptsGzip(req.headers['accept-encoding'])) {
+    headers['Content-Encoding'] = 'gzip'
+    res.writeHead(200, headers)
+    if (req.method === 'HEAD') return res.end()
+    return pipeline(createReadStream(file), createGzip({ level: 4 }), res)
+  }
+  headers['Content-Length'] = info.size
   // A player can seek without downloading the entire film, including on iOS.
-  const headers = { 'Content-Type': type, 'Content-Length': info.size, 'Cache-Control': 'no-cache' }
   if (type === 'video/mp4') {
     headers['Accept-Ranges'] = 'bytes'
     const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range)

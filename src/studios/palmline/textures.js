@@ -1,3 +1,4 @@
+import { decodeTexture, textureSource } from '../../texture.js'
 import { clamp, randomSource } from './geometry.js'
 
 function surface(width, height) {
@@ -101,7 +102,12 @@ function frond() {
   return context.canvas
 }
 
-export async function loadArt() {
+export function loadSignFonts() {
+  const fonts = ['48px Yellowtail', '48px Barlow', 'italic 700 48px Barlow']
+  return Promise.all(fonts.map((name) => document.fonts.load(name)))
+}
+
+export async function loadArt(upload) {
   const names = [
     'evening',
     'day',
@@ -111,17 +117,16 @@ export async function loadArt() {
     'coast_sand_01',
     'palm_tree_bark',
   ]
-  const fonts = ['48px Yellowtail', '48px Barlow', 'italic 700 48px Barlow'].map((name) =>
-    document.fonts.load(name),
-  )
-  const images = await Promise.all(
-    names.map(async (name) => {
-      const image = new Image()
-      image.src = `./palmline/${name}.jpg`
-      await image.decode()
-      return image
-    }),
-  )
-  await Promise.all(fonts)
-  return [...images, frond()]
+  // Texture slots are fixed, but upload in completion order. Release each
+  // full-size bitmap immediately, even if a different download fails.
+  const textures = names.map(async (name, slot) => {
+    const image = await decodeTexture(await textureSource(`./palmline/${name}.jpg`))
+    try {
+      upload(slot, image)
+    } finally {
+      image.close?.()
+    }
+  })
+  upload(7, frond())
+  await Promise.all(textures)
 }

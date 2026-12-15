@@ -1,12 +1,19 @@
 import { addNotice, choice, demoButton, icon, label, within } from '../common.js'
 import { translate } from '../../i18n.js'
 import { parts, readView, viewHash } from './state.js'
+import { makeControls } from './controls.js'
 import './style.css'
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const mark = `<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3">
   <path d="M3 9 16 2l13 7-13 7zM3 16l13 7 13-7M3 23l13 7 13-7"/>
 </svg>`
+
+async function binary(name) {
+  const response = await fetch('./astra/' + name + '.bin')
+  if (!response.ok) throw new Error('Bracket mesh: ' + response.status)
+  return new Uint8Array(await response.arrayBuffer())
+}
 
 export function createAstra(host, language) {
   host.className = 'studio astra'
@@ -18,6 +25,7 @@ export function createAstra(host, language) {
     unavailable = false,
     pending = false
   let viewer,
+    engine,
     version = 0,
     resumeFilm = false
 
@@ -123,6 +131,30 @@ export function createAstra(host, language) {
     notice(tr('三维视图不可用，已切换到演示视频。', '3D unavailable. Showing the video instead.'))
   }
 
+  const models = new Map()
+  function load(asset) {
+    if (!engine) {
+      // Use the real canvas to check WebGL before requesting any 3D assets.
+      const ui = makeControls(model)
+      engine = import('./viewer.js').then(({ createViewer, factories }) => {
+        viewer = createViewer(ui, language, fallback, (options) => {
+          Object.assign(state, options)
+          save()
+        })
+        return factories
+      })
+    }
+    if (!models.has(asset)) {
+      // Fetch the selected mesh while Three.js loads. Reuse in-flight work
+      // when a visitor changes tabs and comes back before it finishes.
+      const mesh = asset === 'technical-drawing' ? Promise.all([binary('bracket'), binary('edges')]) : null
+      const pending = Promise.all([engine, mesh]).then(([factories, data]) => factories[asset](data))
+      models.set(asset, pending)
+      pending.catch(() => models.delete(asset))
+    }
+    return models.get(asset)
+  }
+
   async function present() {
     const token = ++version
     viewer?.setActive(false)
@@ -146,15 +178,7 @@ export function createAstra(host, language) {
     model.inert = true
     model.dataset.loading = 'true'
     try {
-      if (!viewer) {
-        const { createViewer } = await import('./viewer.js')
-        if (version !== token) return
-        viewer = createViewer(model, language, fallback, (options) => {
-          Object.assign(state, options)
-          save()
-        })
-      }
-      const next = await viewer.load(asset)
+      const next = await load(asset)
       if (version !== token) return
       viewer.show(asset, next, state)
       pending = false
